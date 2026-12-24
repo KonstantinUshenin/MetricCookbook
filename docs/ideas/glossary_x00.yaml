@@ -1,0 +1,819 @@
+# Glossary of the handbook: the areas, the problems inside each area, and the losses and metrics under each problem.
+#
+# Fields of an entry:
+#   name  full name, as it will appear as the page title
+#   abbr  short name used in the book; omitted when the entry has none
+#   kind  loss   = a training objective, something that is differentiated
+#         metric = an evaluation measure
+#         both   = commonly used as a loss and reported as a metric
+#
+# Losses are listed before metrics. An entry that belongs to several problems is repeated under each of them.
+
+- area: Basic Problems
+  problems:
+    - problem: Binary Classification
+      entries:
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}
+        - {name: "Focal Loss", kind: loss}
+        - {name: "Hinge Loss", kind: loss}
+        - {name: "Squared Hinge Loss", kind: loss}
+        - {name: "Exponential Loss", kind: loss}
+        - {name: "Accuracy", abbr: "acc.", kind: metric}
+        - {name: "Precision", abbr: "PPV", kind: metric}
+        - {name: "Recall", abbr: "TPR", kind: metric}  # also called sensitivity
+        - {name: "Specificity", abbr: "TNR", kind: metric}
+        - {name: "F1 Score", abbr: "F1", kind: metric}
+        - {name: "F-beta Score", abbr: "Fβ", kind: metric}
+        - {name: "Matthews Correlation Coefficient", abbr: "MCC", kind: metric}
+        - {name: "Balanced Accuracy", kind: metric}
+        - {name: "Cohen's Kappa", kind: metric}
+        - {name: "Area Under the ROC Curve", abbr: "ROC-AUC", kind: metric}
+        - {name: "Area Under the Precision-Recall Curve", abbr: "PR-AUC", kind: metric}
+        - {name: "Brier Score", kind: both}
+        - {name: "False Positive Rate", abbr: "FPR", kind: metric}
+        - {name: "False Negative Rate", abbr: "FNR", kind: metric}
+
+    - problem: Classification
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Label Smoothing Cross Entropy", kind: loss}
+        - {name: "Weighted Cross Entropy", abbr: "WCE", kind: loss}
+        - {name: "Focal Loss", kind: loss}
+        - {name: "Multi-Class Hinge Loss", kind: loss}
+        - {name: "Kullback-Leibler Divergence", abbr: "KL", kind: both}  # as a loss on soft targets
+        - {name: "Poly Loss", kind: loss}
+        - {name: "Accuracy", abbr: "acc.", kind: metric}
+        - {name: "Top-k Accuracy", abbr: "Top-k", kind: metric}
+        - {name: "Macro F1", kind: metric}
+        - {name: "Micro F1", kind: metric}
+        - {name: "Weighted F1", kind: metric}
+        - {name: "Matthews Correlation Coefficient", abbr: "MCC", kind: metric}
+        - {name: "Cohen's Kappa", kind: metric}
+        - {name: "Balanced Accuracy", kind: metric}
+        - {name: "Hamming Loss", kind: metric}  # multi-label
+        - {name: "Subset Accuracy", kind: metric}  # multi-label
+        - {name: "Jaccard Index", abbr: "IoU", kind: metric}  # multi-label
+        - {name: "Mean Average Precision", abbr: "mAP", kind: metric}  # multi-label
+
+    - problem: Regression
+      entries:
+        - {name: "Mean Squared Error", abbr: "MSE", kind: both}
+        - {name: "Mean Absolute Error", abbr: "MAE", kind: both}
+        - {name: "Huber Loss", kind: loss}  # also called smooth L1 loss
+        - {name: "Log-Cosh Loss", kind: loss}
+        - {name: "Charbonnier Loss", kind: loss}
+        - {name: "BerHu Loss", kind: loss}
+        - {name: "Mean Squared Log Error", abbr: "MSLE", kind: metric}
+        - {name: "Quantile Loss", abbr: "Pinball", kind: both}
+        - {name: "Poisson Deviance", abbr: "Poisson Loss", kind: both}
+        - {name: "Tweedie Loss", kind: both}
+        - {name: "Gaussian Negative Log-Likelihood", abbr: "Gaussian NLL", kind: loss}
+        - {name: "Laplace Negative Log-Likelihood", abbr: "Laplace NLL", kind: loss}
+        - {name: "Beta Negative Log-Likelihood", abbr: "Beta NLL", kind: loss}
+        - {name: "Root Mean Squared Error", abbr: "RMSE", kind: metric}
+        - {name: "Mean Absolute Percentage Error", abbr: "MAPE", kind: metric}
+        - {name: "Symmetric Mean Absolute Percentage Error", abbr: "sMAPE", kind: metric}
+        - {name: "Root Mean Squared Log Error", abbr: "RMSLE", kind: metric}
+        - {name: "Coefficient of Determination", abbr: "R²", kind: metric}
+        - {name: "Adjusted Coefficient of Determination", abbr: "Adjusted R²", kind: metric}
+        - {name: "Median Absolute Error", abbr: "MedAE", kind: metric}
+        - {name: "Weighted Absolute Percentage Error", abbr: "WAPE", kind: metric}
+
+    - problem: Ordinal Regression
+      entries:
+        - {name: "Cumulative Link Loss", kind: loss}  # proportional odds model
+        - {name: "CORAL Loss", kind: loss}
+        - {name: "CORN Loss", kind: loss}
+        - {name: "Unimodal Soft-Label Cross Entropy", kind: loss}
+        - {name: "Mean Absolute Error", abbr: "MAE", kind: both}
+        - {name: "Quadratic Weighted Kappa", abbr: "QWK", kind: metric}
+        - {name: "Linear Weighted Kappa", kind: metric}
+        - {name: "Spearman's Rank Correlation", abbr: "ρ", kind: metric}
+        - {name: "Kendall's Tau", abbr: "τ", kind: metric}
+
+    - problem: Class Imbalance
+      entries:
+        - {name: "Class-Balanced Loss", abbr: "CB Loss", kind: loss}
+        - {name: "Label-Distribution-Aware Margin Loss", abbr: "LDAM", kind: loss}
+        - {name: "Gradient Harmonizing Mechanism Loss", abbr: "GHM", kind: loss}
+
+    - problem: Probability Calibration
+      entries:
+        - {name: "Brier Loss", kind: loss}
+        - {name: "Maximum Mean Calibration Error", abbr: "MMCE", kind: loss}
+        - {name: "Expected Calibration Error", abbr: "ECE", kind: metric}
+        - {name: "Maximum Calibration Error", abbr: "MCE", kind: metric}
+        - {name: "Adaptive Expected Calibration Error", abbr: "aECE", kind: metric}
+        - {name: "Negative Log-Likelihood", abbr: "NLL", kind: both}
+        - {name: "Brier Score", kind: both}
+
+    - problem: Clustering
+      entries:
+        - {name: "K-Means Objective", abbr: "Inertia", kind: loss}
+        - {name: "Deep Embedded Clustering Loss", abbr: "DEC", kind: loss}
+        - {name: "Normalized Mutual Information", abbr: "NMI", kind: metric}
+        - {name: "Adjusted Rand Index", abbr: "ARI", kind: metric}
+        - {name: "V-Measure", kind: metric}
+        - {name: "Silhouette Score", kind: metric}
+        - {name: "Davies-Bouldin Index", abbr: "DBI", kind: metric}
+        - {name: "Calinski-Harabasz Index", kind: metric}
+        - {name: "Purity", kind: metric}
+
+    - problem: Survival Analysis
+      entries:
+        - {name: "Cox Partial Likelihood", kind: loss}
+        - {name: "Parametric Survival Negative Log-Likelihood", kind: loss}
+        - {name: "Pairwise Ranking Loss", kind: loss}
+        - {name: "Concordance Index", abbr: "C-index", kind: metric}
+        - {name: "Uno's Concordance Index", kind: metric}
+        - {name: "Time-Dependent AUC", kind: metric}
+        - {name: "Integrated Brier Score", abbr: "IBS", kind: metric}
+
+- area: Computer Vision
+  problems:
+    - problem: Image Classification
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Label Smoothing Cross Entropy", kind: loss}
+        - {name: "Top-1 Accuracy", kind: metric}
+        - {name: "Top-5 Accuracy", kind: metric}
+        - {name: "Top-5 Error", kind: metric}
+
+    - problem: Object Detection
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # class head
+        - {name: "Focal Loss", kind: loss}
+        - {name: "Varifocal Loss", abbr: "VFL", kind: loss}
+        - {name: "Quality Focal Loss", abbr: "QFL", kind: loss}
+        - {name: "Smooth L1 Loss", kind: loss}
+        - {name: "Centerness Loss", kind: loss}
+        - {name: "GIoU Loss", kind: loss}
+        - {name: "DIoU Loss", kind: loss}
+        - {name: "CIoU Loss", kind: loss}
+        - {name: "Hungarian Matching Loss", kind: loss}  # set prediction, as in DETR
+        - {name: "YOLO Loss", kind: loss}
+        - {name: "Intersection over Union", abbr: "IoU", kind: both}
+        - {name: "Average Precision", abbr: "AP", kind: metric}
+        - {name: "Mean Average Precision", abbr: "mAP", kind: metric}
+        - {name: "AP at IoU 0.5", abbr: "AP50", kind: metric}
+        - {name: "AP at IoU 0.75", abbr: "AP75", kind: metric}
+        - {name: "COCO mean Average Precision", abbr: "mAP@[.5:.95]", kind: metric}
+        - {name: "Average Recall", abbr: "AR", kind: metric}
+        - {name: "AP by Object Size", abbr: "AP-S/M/L", kind: metric}
+        - {name: "Frames per Second", abbr: "FPS", kind: metric}
+
+    - problem: Semantic Segmentation
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Weighted Cross Entropy", abbr: "WCE", kind: loss}
+        - {name: "Focal Loss", kind: loss}
+        - {name: "Dice Loss", kind: loss}
+        - {name: "Tversky Loss", kind: loss}
+        - {name: "Focal Tversky Loss", kind: loss}
+        - {name: "IoU Loss", abbr: "Jaccard Loss", kind: loss}
+        - {name: "Lovasz-Softmax Loss", kind: loss}
+        - {name: "Boundary Loss", kind: loss}
+        - {name: "Hausdorff Loss", kind: loss}
+        - {name: "Combo Loss", kind: loss}
+        - {name: "Intersection over Union", abbr: "IoU", kind: both}
+        - {name: "Mean Intersection over Union", abbr: "mIoU", kind: metric}
+        - {name: "Dice Coefficient", abbr: "Dice", kind: metric}
+        - {name: "Pixel Accuracy", abbr: "PA", kind: metric}
+        - {name: "Mean Pixel Accuracy", abbr: "MPA", kind: metric}
+        - {name: "Frequency Weighted IoU", abbr: "FWIoU", kind: metric}
+        - {name: "Boundary F1 Score", abbr: "BF Score", kind: metric}
+        - {name: "95th Percentile Hausdorff Distance", abbr: "HD95", kind: metric}
+        - {name: "Average Surface Distance", abbr: "ASD", kind: metric}
+
+    - problem: Instance and Panoptic Segmentation
+      entries:
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}  # mask head
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # semantic head
+        - {name: "L1 Box Loss", kind: loss}
+        - {name: "Mask AP", abbr: "AP-mask", kind: metric}
+        - {name: "Box AP", abbr: "AP-box", kind: metric}
+        - {name: "Panoptic Quality", abbr: "PQ", kind: metric}
+        - {name: "Segmentation Quality", abbr: "SQ", kind: metric}
+        - {name: "Recognition Quality", abbr: "RQ", kind: metric}
+
+    - problem: Super-Resolution and Image Restoration
+      entries:
+        - {name: "L1 Loss", abbr: "MAE", kind: loss}
+        - {name: "L2 Loss", abbr: "MSE", kind: loss}
+        - {name: "Charbonnier Loss", kind: loss}
+        - {name: "Perceptual Loss", abbr: "VGG Loss", kind: loss}
+        - {name: "SSIM Loss", kind: loss}
+        - {name: "MS-SSIM Loss", kind: loss}
+        - {name: "Edge Loss", kind: loss}
+        - {name: "FFT Loss", kind: loss}
+        - {name: "Adversarial Loss", abbr: "GAN Loss", kind: loss}
+        - {name: "Peak Signal-to-Noise Ratio", abbr: "PSNR", kind: metric}
+        - {name: "Signal-to-Noise Ratio", abbr: "SNR", kind: metric}
+        - {name: "Structural Similarity Index", abbr: "SSIM", kind: both}
+        - {name: "Multi-Scale Structural Similarity", abbr: "MS-SSIM", kind: both}
+        - {name: "Learned Perceptual Image Patch Similarity", abbr: "LPIPS", kind: both}
+        - {name: "Deep Image Structure and Texture Similarity", abbr: "DISTS", kind: metric}
+        - {name: "Natural Image Quality Evaluator", abbr: "NIQE", kind: metric}
+
+    - problem: Novel View Synthesis
+      entries:
+        - {name: "Photometric Reconstruction Loss", abbr: "L1/L2", kind: loss}
+        - {name: "LPIPS Loss", kind: loss}
+        - {name: "Peak Signal-to-Noise Ratio", abbr: "PSNR", kind: metric}
+        - {name: "Structural Similarity Index", abbr: "SSIM", kind: metric}
+        - {name: "Learned Perceptual Image Patch Similarity", abbr: "LPIPS", kind: metric}
+
+    - problem: Generative Adversarial Networks
+      entries:
+        - {name: "Minimax Loss", kind: loss}
+        - {name: "Non-Saturating GAN Loss", kind: loss}
+        - {name: "Hinge Loss", kind: loss}
+        - {name: "Wasserstein Loss", abbr: "WGAN", kind: loss}
+        - {name: "Gradient Penalty", abbr: "WGAN-GP", kind: loss}
+        - {name: "R1 Regularization", kind: loss}
+        - {name: "Feature Matching Loss", kind: loss}
+        - {name: "Path Length Regularization", kind: loss}
+        - {name: "Frechet Inception Distance", abbr: "FID", kind: metric}
+        - {name: "Kernel Inception Distance", abbr: "KID", kind: metric}
+        - {name: "Inception Score", abbr: "IS", kind: metric}
+        - {name: "Precision and Recall for Distributions", abbr: "P&R", kind: metric}
+
+    - problem: Variational Autoencoders
+      entries:
+        - {name: "Evidence Lower Bound", abbr: "ELBO", kind: both}
+        - {name: "Reconstruction Loss", kind: loss}
+        - {name: "KL Divergence Regularizer", abbr: "KL", kind: both}
+        - {name: "Beta-VAE Objective", abbr: "β-VAE", kind: loss}
+        - {name: "Vector Quantization Loss", abbr: "VQ Loss", kind: loss}  # codebook and commitment terms
+        - {name: "Maximum Mean Discrepancy", abbr: "MMD", kind: both}
+        - {name: "Negative Log-Likelihood", abbr: "NLL", kind: both}  # importance-sampled
+        - {name: "Frechet Inception Distance", abbr: "FID", kind: metric}
+
+    - problem: Diffusion and Flow Matching
+      entries:
+        - {name: "DDPM Loss", abbr: "DDPM", kind: loss}  # noise-prediction MSE
+        - {name: "Denoising Score Matching", abbr: "DSM", kind: loss}
+        - {name: "Score Matching", abbr: "SM", kind: loss}
+        - {name: "Sliced Score Matching", abbr: "SSM", kind: loss}
+        - {name: "x0-Prediction Loss", kind: loss}
+        - {name: "v-Prediction Loss", kind: loss}
+        - {name: "EDM Loss", kind: loss}  # weighted denoising loss
+        - {name: "Flow Matching Loss", abbr: "FM", kind: loss}
+        - {name: "Rectified Flow Loss", kind: loss}
+        - {name: "Consistency Loss", kind: loss}  # consistency models
+        - {name: "Score Distillation Sampling Loss", abbr: "SDS", kind: loss}
+        - {name: "Denoising Diffusion Policy Optimization", abbr: "DDPO", kind: loss}
+        - {name: "DPOK", kind: loss}  # direct preference optimization with a KL term, for diffusion
+        - {name: "AlignProp", kind: loss}
+        - {name: "Direct Reward Fine-Tuning", abbr: "DRaFT", kind: loss}
+        - {name: "Reward Feedback Learning", abbr: "ReFL", kind: loss}
+        - {name: "Frechet Inception Distance", abbr: "FID", kind: metric}
+        - {name: "Kernel Inception Distance", abbr: "KID", kind: metric}
+        - {name: "CLIPScore", kind: metric}
+        - {name: "Human Preference Score", abbr: "HPS", kind: metric}
+        - {name: "PickScore", kind: metric}
+        - {name: "Bits Per Dimension", abbr: "BPD", kind: metric}
+
+    - problem: Style Transfer and Image-to-Image Translation
+      entries:
+        - {name: "Content Loss", abbr: "Perceptual Loss", kind: loss}
+        - {name: "Style Loss", abbr: "Gram Loss", kind: loss}
+        - {name: "Total Variation Loss", abbr: "TV", kind: loss}
+        - {name: "Cycle-Consistency Loss", kind: loss}
+        - {name: "Identity Loss", kind: loss}
+
+    - problem: Depth Estimation
+      entries:
+        - {name: "Scale-Invariant Log Loss", abbr: "SILog", kind: loss}
+        - {name: "BerHu Loss", kind: loss}
+        - {name: "Gradient Matching Loss", kind: loss}
+        - {name: "Scale-and-Shift-Invariant Loss", abbr: "SSI", kind: loss}
+        - {name: "Absolute Relative Error", abbr: "Abs Rel", kind: metric}
+        - {name: "Squared Relative Error", abbr: "Sq Rel", kind: metric}
+        - {name: "Root Mean Squared Error", abbr: "RMSE", kind: metric}
+        - {name: "Root Mean Squared Log Error", abbr: "RMSE log", kind: metric}
+        - {name: "Threshold Accuracy", kind: metric}  # share of pixels with a predicted-to-true ratio inside 1.25, 1.25^2, 1.25^3
+        - {name: "Log10 Error", kind: metric}
+
+    - problem: Optical Flow
+      entries:
+        - {name: "End-Point Error Loss", abbr: "EPE Loss", kind: loss}
+        - {name: "Photometric Loss", kind: loss}
+        - {name: "Smoothness Loss", kind: loss}
+        - {name: "End-Point Error", abbr: "EPE", kind: metric}
+        - {name: "Outlier Rate", abbr: "F1-All", kind: metric}
+        - {name: "Angular Error", abbr: "AE", kind: metric}
+
+    - problem: Pose Estimation
+      entries:
+        - {name: "Heatmap Loss", abbr: "MSE", kind: loss}
+        - {name: "Integral Pose Loss", kind: loss}
+        - {name: "OKS-Based Keypoint Loss", kind: loss}
+        - {name: "Percentage of Correct Keypoints", abbr: "PCK", kind: metric}
+        - {name: "PCK Normalized by Head Size", abbr: "PCKh", kind: metric}
+        - {name: "Object Keypoint Similarity", abbr: "OKS", kind: metric}
+        - {name: "OKS mean Average Precision", abbr: "OKS mAP", kind: metric}
+        - {name: "Mean Per-Joint Position Error", abbr: "MPJPE", kind: metric}
+        - {name: "Average Distance of Model Points", abbr: "ADD", kind: metric}  # 6D object pose
+        - {name: "ADD for Symmetric Objects", abbr: "ADD-S", kind: metric}
+
+    - problem: 3D Reconstruction and Point Clouds
+      entries:
+        - {name: "Chamfer Distance", abbr: "CD", kind: both}
+        - {name: "Earth Mover's Distance", abbr: "EMD", kind: both}
+        - {name: "Normal Consistency Loss", kind: loss}
+        - {name: "F-Score at Distance Threshold", abbr: "F-Score@τ", kind: metric}
+        - {name: "3D Intersection over Union", abbr: "3D IoU", kind: metric}
+        - {name: "Accuracy and Completeness", kind: metric}
+
+    - problem: Video Understanding
+      entries:
+        - {name: "Multiple Object Tracking Accuracy", abbr: "MOTA", kind: metric}
+        - {name: "Multiple Object Tracking Precision", abbr: "MOTP", kind: metric}
+        - {name: "ID F1 Score", abbr: "IDF1", kind: metric}
+        - {name: "Higher Order Tracking Accuracy", abbr: "HOTA", kind: metric}
+        - {name: "Frechet Video Distance", abbr: "FVD", kind: metric}
+        - {name: "Video Multi-Method Assessment Fusion", abbr: "VMAF", kind: metric}
+
+- area: Natural Language Processing
+  problems:
+    - problem: Language Modeling
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # next-token prediction
+        - {name: "Label Smoothing Cross Entropy", kind: loss}
+        - {name: "Masked Language Modeling Loss", abbr: "MLM", kind: loss}
+        - {name: "Z-Loss", kind: loss}
+        - {name: "Perplexity", abbr: "PPL", kind: metric}
+        - {name: "Bits Per Character", abbr: "BPC", kind: metric}
+        - {name: "Bits Per Byte", abbr: "BPB", kind: metric}
+
+    - problem: Machine Translation
+      entries:
+        - {name: "Cross Entropy with Label Smoothing", abbr: "CE", kind: loss}
+        - {name: "Connectionist Temporal Classification Loss", abbr: "CTC", kind: loss}
+        - {name: "Sequence-Level Knowledge Distillation", abbr: "SeqKD", kind: loss}
+        - {name: "Minimum Risk Training", abbr: "MRT", kind: loss}
+        - {name: "Coverage Loss", kind: loss}
+        - {name: "BLEU (Bilingual Evaluation Understudy)", kind: metric}
+        - {name: "METEOR (Metric for Evaluation of Translation with Explicit ORdering)", kind: metric}
+        - {name: "ROUGE (Recall-Oriented Understudy for Gisting Evaluation)", kind: metric}
+        - {name: "chrF (Character n-gram F-score)", kind: metric}
+        - {name: "Translation Edit Rate", abbr: "TER", kind: metric}
+        - {name: "COMET (Crosslingual Optimized Metric for Evaluation of Translation)", kind: metric}
+        - {name: "BLEURT", kind: metric}
+        - {name: "Multidimensional Quality Metrics", abbr: "MQM", kind: metric}
+
+    - problem: Summarization
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Minimum Risk Training", abbr: "MRT", kind: loss}
+        - {name: "ROUGE (Recall-Oriented Understudy for Gisting Evaluation)", kind: metric}  # ROUGE-1, ROUGE-2, ROUGE-L
+        - {name: "BERTScore", kind: metric}
+        - {name: "MoverScore", kind: metric}
+        - {name: "FactCC", kind: metric}  # factual consistency
+        - {name: "SummaC", kind: metric}  # factual consistency
+
+    - problem: Text Classification and Sentiment Analysis
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}
+        - {name: "Accuracy", abbr: "acc.", kind: metric}
+        - {name: "F1 Score", abbr: "F1", kind: metric}
+        - {name: "Matthews Correlation Coefficient", abbr: "MCC", kind: metric}
+        - {name: "Pearson Correlation", abbr: "r", kind: metric}
+        - {name: "Spearman's Rank Correlation", abbr: "ρ", kind: metric}
+
+    - problem: Semantic Textual Similarity
+      entries:
+        - {name: "Cosine Embedding Loss", kind: loss}
+        - {name: "Multiple Negatives Ranking Loss", abbr: "MNRL", kind: loss}
+        - {name: "Pearson Correlation", abbr: "r", kind: metric}
+        - {name: "Spearman's Rank Correlation", abbr: "ρ", kind: metric}
+        - {name: "Cosine Similarity", kind: metric}
+
+    - problem: Question Answering
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # span extraction
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}
+        - {name: "Exact Match", abbr: "EM", kind: metric}
+        - {name: "Token-Level F1", abbr: "F1", kind: metric}
+
+    - problem: Sequence Labeling
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # token level
+        - {name: "Conditional Random Field Loss", abbr: "CRF", kind: loss}
+        - {name: "Entity-Level F1", kind: metric}  # named entity recognition
+        - {name: "Token-Level F1", abbr: "F1", kind: metric}
+        - {name: "Part-of-Speech Accuracy", abbr: "POS Acc.", kind: metric}
+        - {name: "Labeled Attachment Score", abbr: "LAS", kind: metric}
+        - {name: "Unlabeled Attachment Score", abbr: "UAS", kind: metric}
+
+    - problem: Dialogue Systems
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Joint Goal Accuracy", abbr: "JGA", kind: metric}  # state tracking
+        - {name: "Slot Error Rate", abbr: "SER", kind: metric}
+        - {name: "Intent Accuracy", kind: metric}
+        - {name: "Success Rate", kind: metric}
+        - {name: "Inform Rate", kind: metric}
+        - {name: "BLEU", kind: metric}
+        - {name: "Distinct-n", kind: metric}
+
+    - problem: Open-Ended Text Generation
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Unlikelihood Loss", kind: loss}
+        - {name: "Perplexity", abbr: "PPL", kind: metric}
+        - {name: "Distinct-n", kind: metric}
+        - {name: "Self-BLEU", kind: metric}
+        - {name: "MAUVE", kind: metric}
+        - {name: "BERTScore", kind: metric}
+
+    - problem: Grammatical Error Correction
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "GLEU", kind: metric}
+        - {name: "MaxMatch Score", abbr: "M²", kind: metric}
+        - {name: "ERRANT F0.5", kind: metric}
+
+- area: Large Language Model Post-Training
+  problems:
+    - problem: Supervised Fine-Tuning
+      entries:
+        - {name: "Supervised Fine-Tuning Loss", abbr: "SFT", kind: loss}  # token-level cross entropy
+        - {name: "Completion-Only Loss", kind: loss}  # the prompt is masked out
+        - {name: "Perplexity", abbr: "PPL", kind: metric}
+
+    - problem: Distillation for Language Models
+      entries:
+        - {name: "Soft-Target Distillation Loss", abbr: "KD", kind: loss}
+        - {name: "Reverse KL Distillation Loss", kind: loss}
+        - {name: "Generalized Knowledge Distillation", abbr: "GKD", kind: loss}
+
+    - problem: Preference Optimization
+      entries:
+        - {name: "Bradley-Terry Reward Model Loss", abbr: "BT", kind: loss}
+        - {name: "Direct Preference Optimization Loss", abbr: "DPO", kind: loss}
+        - {name: "Identity Preference Optimization Loss", abbr: "IPO", kind: loss}
+        - {name: "Kahneman-Tversky Optimization Loss", abbr: "KTO", kind: loss}
+        - {name: "Simple Preference Optimization Loss", abbr: "SimPO", kind: loss}
+        - {name: "Odds Ratio Preference Optimization Loss", abbr: "ORPO", kind: loss}
+        - {name: "Win Rate", kind: metric}
+        - {name: "Reward Model Score", kind: metric}
+        - {name: "Elo Rating", kind: metric}
+        - {name: "Length-Controlled Win Rate", abbr: "LC Win Rate", kind: metric}
+
+    - problem: Reinforcement Learning for Language Models
+      entries:
+        - {name: "Proximal Policy Optimization Loss", abbr: "PPO", kind: loss}
+        - {name: "Group Relative Policy Optimization Loss", abbr: "GRPO", kind: loss}
+        - {name: "Decoupled Clip and Dynamic Sampling Policy Optimization", abbr: "DAPO", kind: loss}
+        - {name: "Dr. GRPO Loss", kind: loss}
+        - {name: "Group Sequence Policy Optimization Loss", abbr: "GSPO", kind: loss}
+        - {name: "Leave-One-Out Policy Optimization Loss", abbr: "RLOO", kind: loss}
+        - {name: "ReMax Loss", kind: loss}
+        - {name: "REINFORCE with Baseline", kind: loss}
+        - {name: "KL Penalty to Reference Policy", abbr: "KL", kind: loss}
+        - {name: "Win Rate", kind: metric}
+        - {name: "Reward Model Score", kind: metric}
+        - {name: "KL Divergence from Reference Policy", abbr: "KL", kind: metric}
+        - {name: "Pass@k", kind: metric}
+        - {name: "Exact Match", abbr: "EM", kind: metric}  # verifiable rewards
+
+- area: Speech and Audio
+  problems:
+    - problem: Automatic Speech Recognition
+      entries:
+        - {name: "Connectionist Temporal Classification Loss", abbr: "CTC", kind: loss}
+        - {name: "RNN Transducer Loss", abbr: "RNN-T", kind: loss}
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}  # attention encoder-decoder
+        - {name: "Word Error Rate", abbr: "WER", kind: metric}
+        - {name: "Character Error Rate", abbr: "CER", kind: metric}
+        - {name: "Real-Time Factor", abbr: "RTF", kind: metric}
+
+    - problem: Speech Synthesis
+      entries:
+        - {name: "Mel-Spectrogram Loss", abbr: "L1/L2", kind: loss}
+        - {name: "Multi-Resolution STFT Loss", abbr: "MR-STFT", kind: loss}
+        - {name: "Adversarial Loss", abbr: "GAN Loss", kind: loss}
+        - {name: "Feature Matching Loss", kind: loss}
+        - {name: "Duration Prediction Loss", kind: loss}
+        - {name: "Mean Opinion Score", abbr: "MOS", kind: metric}
+        - {name: "Comparison Mean Opinion Score", abbr: "CMOS", kind: metric}
+        - {name: "Mel-Cepstral Distortion", abbr: "MCD", kind: metric}
+        - {name: "UTokyo-SaruLab MOS Predictor", abbr: "UTMOS", kind: metric}
+        - {name: "Speaker Embedding Cosine Similarity", abbr: "SECS", kind: metric}
+
+    - problem: Speech Enhancement and Separation
+      entries:
+        - {name: "Scale-Invariant Signal-to-Distortion Ratio Loss", abbr: "SI-SDR", kind: both}  # also called SI-SNR
+        - {name: "Multi-Resolution STFT Loss", abbr: "MR-STFT", kind: loss}
+        - {name: "Signal-to-Distortion Ratio", abbr: "SDR", kind: metric}
+        - {name: "SI-SDR Improvement", abbr: "SI-SDRi", kind: metric}
+        - {name: "Perceptual Evaluation of Speech Quality", abbr: "PESQ", kind: metric}
+        - {name: "Short-Time Objective Intelligibility", abbr: "STOI", kind: metric}
+        - {name: "DNSMOS", kind: metric}
+
+    - problem: Speaker Verification
+      entries:
+        - {name: "Generalized End-to-End Loss", abbr: "GE2E", kind: loss}
+        - {name: "Additive Angular Margin Loss", abbr: "ArcFace", kind: loss}
+        - {name: "Equal Error Rate", abbr: "EER", kind: metric}
+        - {name: "Minimum Detection Cost Function", abbr: "min-DCF", kind: metric}
+
+- area: Multimodal Learning
+  problems:
+    - problem: Vision-Language Representation Learning
+      entries:
+        - {name: "Contrastive Language-Image Pretraining Loss", abbr: "CLIP", kind: loss}
+        - {name: "Sigmoid Loss for Language-Image Pretraining", abbr: "SigLIP", kind: loss}
+        - {name: "Image-Text Matching Loss", abbr: "ITM", kind: loss}
+        - {name: "Masked Language Modeling Loss", abbr: "MLM", kind: loss}  # multimodal encoder
+        - {name: "Image-to-Text Recall@k", abbr: "I2T R@k", kind: metric}
+        - {name: "Text-to-Image Recall@k", abbr: "T2I R@k", kind: metric}
+        - {name: "Zero-Shot Classification Accuracy", kind: metric}
+        - {name: "R-Precision", kind: metric}
+
+    - problem: Image Captioning
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Self-Critical Sequence Training", abbr: "SCST", kind: loss}
+        - {name: "BLEU", kind: metric}
+        - {name: "METEOR", kind: metric}
+        - {name: "ROUGE", kind: metric}
+        - {name: "CIDEr", kind: metric}
+        - {name: "SPICE", kind: metric}
+
+    - problem: Visual Question Answering
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "VQA Accuracy", kind: metric}
+
+    - problem: Text-to-Image Generation
+      entries:
+        - {name: "DDPM Loss", abbr: "DDPM", kind: loss}
+        - {name: "Flow Matching Loss", abbr: "FM", kind: loss}
+        - {name: "Score Distillation Sampling Loss", abbr: "SDS", kind: loss}
+        - {name: "Denoising Diffusion Policy Optimization", abbr: "DDPO", kind: loss}
+        - {name: "Direct Reward Fine-Tuning", abbr: "DRaFT", kind: loss}
+        - {name: "CLIPScore", kind: metric}
+        - {name: "VQAScore", kind: metric}
+        - {name: "Human Preference Score", abbr: "HPS", kind: metric}
+        - {name: "PickScore", kind: metric}
+        - {name: "Frechet Inception Distance", abbr: "FID", kind: metric}
+
+- area: Representation Learning
+  problems:
+    - problem: Contrastive Learning
+      entries:
+        - {name: "InfoNCE Loss", kind: loss}
+        - {name: "Normalized Temperature-Scaled Cross Entropy Loss", abbr: "NT-Xent", kind: loss}
+        - {name: "Triplet Loss", kind: loss}
+        - {name: "Contrastive Loss", kind: loss}
+        - {name: "Supervised Contrastive Loss", abbr: "SupCon", kind: loss}
+        - {name: "Circle Loss", kind: loss}
+        - {name: "Multiple Negatives Ranking Loss", abbr: "MNRL", kind: loss}
+
+    - problem: Metric Learning
+      entries:
+        - {name: "Additive Angular Margin Loss", abbr: "ArcFace", kind: loss}
+        - {name: "Large Margin Cosine Loss", abbr: "CosFace", kind: loss}
+        - {name: "SphereFace Loss", abbr: "A-Softmax", kind: loss}
+        - {name: "Center Loss", kind: loss}
+        - {name: "Recall@k", kind: metric}
+        - {name: "Precision@k", kind: metric}
+        - {name: "Mean Average Precision", abbr: "mAP", kind: metric}
+
+    - problem: Non-Contrastive Learning
+      entries:
+        - {name: "Bootstrap Your Own Latent Loss", abbr: "BYOL", kind: loss}
+        - {name: "Simple Siamese Loss", abbr: "SimSiam", kind: loss}
+        - {name: "Barlow Twins Loss", kind: loss}
+        - {name: "Variance-Invariance-Covariance Regularization Loss", abbr: "VICReg", kind: loss}
+        - {name: "Self-Distillation Loss", abbr: "DINO", kind: loss}
+        - {name: "Swapped Prediction Loss", abbr: "SwAV", kind: loss}
+
+    - problem: Masked Modeling
+      entries:
+        - {name: "Masked Image Modeling Loss", abbr: "MAE", kind: loss}  # MSE on masked pixels
+        - {name: "Masked Token Prediction Loss", abbr: "BEiT", kind: loss}
+        - {name: "Masked Language Modeling Loss", abbr: "MLM", kind: loss}
+
+    - problem: Representation Evaluation
+      entries:
+        - {name: "Linear Probe Accuracy", kind: metric}
+        - {name: "k-Nearest Neighbors Accuracy", abbr: "k-NN Acc.", kind: metric}
+        - {name: "Fine-Tuning Accuracy", kind: metric}
+        - {name: "Alignment", kind: metric}
+        - {name: "Uniformity", kind: metric}
+        - {name: "Centered Kernel Alignment", abbr: "CKA", kind: metric}
+
+- area: Reinforcement Learning
+  problems:
+    - problem: Value-Based Methods
+      entries:
+        - {name: "Temporal Difference Loss", abbr: "TD Loss", kind: loss}
+        - {name: "Huber Temporal Difference Loss", kind: loss}
+        - {name: "Double DQN Loss", kind: loss}
+        - {name: "Categorical Loss", abbr: "C51", kind: loss}
+        - {name: "Quantile Regression Loss", abbr: "QR-DQN", kind: loss}
+        - {name: "Average Return", kind: metric}
+        - {name: "Normalized Score", kind: metric}  # human-normalized, or D4RL-normalized
+        - {name: "Interquartile Mean", abbr: "IQM", kind: metric}
+        - {name: "Optimality Gap", kind: metric}
+        - {name: "Success Rate", kind: metric}
+        - {name: "Regret", kind: metric}
+        - {name: "Sample Efficiency", kind: metric}
+
+    - problem: Policy Gradient and Actor-Critic Methods
+      entries:
+        - {name: "REINFORCE Loss", kind: loss}
+        - {name: "Advantage Actor-Critic Loss", abbr: "A2C", kind: loss}
+        - {name: "Proximal Policy Optimization Loss", abbr: "PPO", kind: loss}
+        - {name: "Trust Region Policy Optimization Loss", abbr: "TRPO", kind: loss}
+        - {name: "Deep Deterministic Policy Gradient Loss", abbr: "DDPG", kind: loss}
+        - {name: "Twin Delayed DDPG Loss", abbr: "TD3", kind: loss}
+        - {name: "Soft Actor-Critic Loss", abbr: "SAC", kind: loss}
+        - {name: "Entropy Bonus", kind: loss}
+
+    - problem: Model-Based Methods
+      entries:
+        - {name: "Latent Dynamics Loss", abbr: "Dreamer", kind: loss}  # KL and reconstruction terms
+        - {name: "MuZero Loss", kind: loss}
+        - {name: "Model Prediction Loss", abbr: "MSE", kind: loss}
+
+    - problem: Imitation Learning
+      entries:
+        - {name: "Behavioral Cloning Loss", abbr: "BC", kind: loss}
+        - {name: "Generative Adversarial Imitation Loss", abbr: "GAIL", kind: loss}
+        - {name: "Adversarial Inverse Reinforcement Learning", abbr: "AIRL", kind: loss}
+        - {name: "Maximum Entropy Inverse RL Loss", abbr: "MaxEnt IRL", kind: loss}
+
+    - problem: Offline Reinforcement Learning
+      entries:
+        - {name: "Conservative Q-Learning Loss", abbr: "CQL", kind: loss}
+        - {name: "Implicit Q-Learning Loss", abbr: "IQL", kind: loss}
+        - {name: "TD3 with Behavioral Cloning Loss", abbr: "TD3+BC", kind: loss}
+        - {name: "Advantage-Weighted Regression Loss", abbr: "AWR", kind: loss}
+        - {name: "Normalized Score", kind: metric}  # D4RL
+
+    - problem: Intrinsic Motivation
+      entries:
+        - {name: "Curiosity Loss", abbr: "ICM", kind: loss}  # forward and inverse models
+        - {name: "Random Network Distillation Loss", abbr: "RND", kind: loss}
+
+- area: Information Retrieval and Recommendation
+  problems:
+    - problem: Learning to Rank
+      entries:
+        - {name: "RankNet Loss", kind: loss}
+        - {name: "LambdaRank Loss", kind: loss}
+        - {name: "ListNet Loss", kind: loss}
+        - {name: "ListMLE Loss", kind: loss}
+        - {name: "Margin Ranking Loss", kind: loss}
+        - {name: "Normalized Discounted Cumulative Gain", abbr: "NDCG", kind: metric}
+        - {name: "Mean Reciprocal Rank", abbr: "MRR", kind: metric}
+        - {name: "Mean Average Precision", abbr: "mAP", kind: metric}
+        - {name: "Precision@k", kind: metric}
+        - {name: "Recall@k", kind: metric}
+
+    - problem: Dense Retrieval
+      entries:
+        - {name: "InfoNCE Loss", kind: loss}
+        - {name: "Margin MSE Loss", kind: loss}
+        - {name: "Kullback-Leibler Divergence", abbr: "KL", kind: loss}  # on soft labels from a teacher
+        - {name: "Recall@k", kind: metric}
+        - {name: "Mean Reciprocal Rank", abbr: "MRR", kind: metric}
+
+    - problem: Recommendation
+      entries:
+        - {name: "Bayesian Personalized Ranking Loss", abbr: "BPR", kind: loss}
+        - {name: "Sampled Softmax Loss", kind: loss}
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}
+        - {name: "Hit Rate@k", abbr: "HR@k", kind: metric}
+        - {name: "NDCG@k", kind: metric}
+        - {name: "Recall@k", kind: metric}
+        - {name: "Coverage@k", kind: metric}
+
+    - problem: Knowledge Graph Embedding
+      entries:
+        - {name: "Margin Ranking Loss", abbr: "TransE", kind: loss}
+        - {name: "Logistic Loss", abbr: "DistMult", kind: loss}
+        - {name: "Complex Logistic Loss", abbr: "ComplEx", kind: loss}
+        - {name: "Mean Reciprocal Rank", abbr: "MRR", kind: metric}
+        - {name: "Hits@k", kind: metric}
+
+- area: Graph Learning
+  problems:
+    - problem: Node Classification
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Accuracy", abbr: "acc.", kind: metric}
+        - {name: "Macro F1", kind: metric}
+        - {name: "Micro F1", kind: metric}
+
+    - problem: Link Prediction
+      entries:
+        - {name: "Binary Cross Entropy", abbr: "BCE", kind: loss}
+        - {name: "Graph Autoencoder Loss", abbr: "GAE", kind: loss}  # VGAE adds a KL term
+        - {name: "Area Under the ROC Curve", abbr: "ROC-AUC", kind: metric}
+        - {name: "Hits@k", kind: metric}
+        - {name: "Mean Reciprocal Rank", abbr: "MRR", kind: metric}
+
+    - problem: Graph Classification
+      entries:
+        - {name: "Cross Entropy", abbr: "CE", kind: loss}
+        - {name: "Accuracy", abbr: "acc.", kind: metric}
+        - {name: "Area Under the ROC Curve", abbr: "ROC-AUC", kind: metric}
+
+- area: Time Series and Anomaly Detection
+  problems:
+    - problem: Forecasting
+      entries:
+        - {name: "Mean Squared Error", abbr: "MSE", kind: both}
+        - {name: "Mean Absolute Error", abbr: "MAE", kind: both}
+        - {name: "Quantile Loss", abbr: "Pinball", kind: both}
+        - {name: "Soft-DTW Loss", kind: loss}
+        - {name: "DILATE Loss", kind: loss}  # shape and temporal distortion
+        - {name: "Mean Absolute Scaled Error", abbr: "MASE", kind: metric}
+        - {name: "Root Mean Squared Scaled Error", abbr: "RMSSE", kind: metric}
+        - {name: "Weighted RMSSE", abbr: "WRMSSE", kind: metric}
+        - {name: "Continuous Ranked Probability Score", abbr: "CRPS", kind: metric}
+
+    - problem: Anomaly Detection
+      entries:
+        - {name: "Deep Support Vector Data Description Loss", abbr: "Deep SVDD", kind: loss}
+        - {name: "One-Class SVM Loss", abbr: "OC-SVM", kind: loss}
+        - {name: "Reconstruction Loss", kind: loss}  # autoencoder-based
+        - {name: "Area Under the ROC Curve", abbr: "ROC-AUC", kind: metric}
+        - {name: "Area Under the Precision-Recall Curve", abbr: "PR-AUC", kind: metric}
+        - {name: "Point-Adjusted F1 Score", kind: metric}
+        - {name: "Volume Under the Surface", abbr: "VUS", kind: metric}
+        - {name: "Range-Based Precision and Recall", kind: metric}
+        - {name: "Per-Region Overlap", abbr: "PRO", kind: metric}
+        - {name: "Image-Level and Pixel-Level ROC-AUC", abbr: "I-AUROC / P-AUROC", kind: metric}
+
+- area: Cross-Cutting Objectives
+  problems:
+    - problem: Regularization and Penalties
+      entries:
+        - {name: "L2 Penalty", abbr: "Weight Decay", kind: loss}
+        - {name: "L1 Penalty", abbr: "Lasso", kind: loss}
+        - {name: "Elastic Net Penalty", kind: loss}
+        - {name: "Gradient Penalty", abbr: "GP", kind: loss}
+        - {name: "R1 Regularization", kind: loss}
+        - {name: "Lipschitz Penalty", kind: loss}
+        - {name: "Total Variation Loss", abbr: "TV", kind: loss}
+        - {name: "Orthogonality Penalty", kind: loss}
+        - {name: "KL Penalty to a Reference Model", abbr: "KL", kind: loss}
+        - {name: "Entropy Bonus", kind: loss}
+        - {name: "Sharpness-Aware Minimization", abbr: "SAM", kind: loss}
+
+    - problem: Knowledge Distillation
+      entries:
+        - {name: "Soft-Target Distillation Loss", abbr: "KD", kind: loss}
+        - {name: "Hint Loss", abbr: "FitNets", kind: loss}
+        - {name: "Attention Transfer Loss", kind: loss}
+        - {name: "Relational Knowledge Distillation Loss", abbr: "RKD", kind: loss}
+        - {name: "Contrastive Representation Distillation Loss", abbr: "CRD", kind: loss}
+
+    - problem: Multi-Task Learning
+      entries:
+        - {name: "Uncertainty Weighting", kind: loss}  # homoscedastic task uncertainty
+        - {name: "GradNorm", kind: loss}
+        - {name: "Dynamic Weight Averaging", abbr: "DWA", kind: loss}
+
+    - problem: Uncertainty Estimation
+      entries:
+        - {name: "Evidence Lower Bound", abbr: "ELBO", kind: loss}  # Bayes by Backprop
+        - {name: "Gaussian Negative Log-Likelihood", abbr: "Gaussian NLL", kind: both}
+        - {name: "Laplace Negative Log-Likelihood", abbr: "Laplace NLL", kind: both}
+        - {name: "Beta Negative Log-Likelihood", abbr: "Beta NLL", kind: loss}
+        - {name: "Negative Log-Likelihood", abbr: "NLL", kind: both}
+        - {name: "Continuous Ranked Probability Score", abbr: "CRPS", kind: metric}
+        - {name: "Prediction Interval Coverage Probability", abbr: "PICP", kind: metric}
+        - {name: "Mean Prediction Interval Width", abbr: "MPIW", kind: metric}
+        - {name: "Interval Score", kind: metric}
+
+    - problem: Adversarial Robustness
+      entries:
+        - {name: "Adversarial Training Loss", abbr: "AT", kind: loss}
+        - {name: "TRADES Loss", kind: loss}
+        - {name: "MART Loss", kind: loss}  # misclassification aware adversarial training
+        - {name: "Interval Bound Propagation Loss", abbr: "IBP", kind: loss}
+        - {name: "Robust Accuracy", kind: metric}
+        - {name: "Certified Accuracy", kind: metric}
+        - {name: "Average Certified Radius", abbr: "ACR", kind: metric}
+        - {name: "Corruption Error Rate", abbr: "CER", kind: metric}
+        - {name: "Mean Corruption Error", abbr: "mCE", kind: metric}
+
+    - problem: Continual Learning
+      entries:
+        - {name: "Elastic Weight Consolidation Loss", abbr: "EWC", kind: loss}
+        - {name: "Synaptic Intelligence Loss", abbr: "SI", kind: loss}
+        - {name: "Learning without Forgetting Loss", abbr: "LwF", kind: loss}
+        - {name: "L2 Penalty to Initial Weights", abbr: "L2-SP", kind: loss}
+        - {name: "Average Accuracy", abbr: "ACC", kind: metric}
+        - {name: "Backward Transfer", abbr: "BWT", kind: metric}
+        - {name: "Forward Transfer", abbr: "FWT", kind: metric}
+        - {name: "Forgetting", abbr: "F", kind: metric}
