@@ -1,0 +1,51 @@
+# Quarto project of MetricCookbook.
+#
+# Only the files under `render` become pages, so nothing else in the repository is
+# published. No computational engine is set: a page is read, never run.
+project:
+  type: website
+  output-dir: _site
+  # Both patterns start with "./" on purpose. Quarto takes a pattern without it,
+  # such as "libs/**", as "every folder named libs anywhere in the project".
+  render:
+    - index.qmd
+    - "./pages/**/*.qmd"
+  # Shipped inside the site. MathJax 3.2.2 from the npm package `mathjax`,
+  # Apache-2.0, see libs/mathjax/LICENSE.
+  resources:
+    - "./libs/**"
+  # Where `quarto preview` serves the site. README.md states this address.
+  # The setting belongs here, under `project`; at the top level Quarto ignores it.
+  preview:
+    port: 4321
+    browser: false
+
+format:
+  html:
+    # Without the leading slash every page gets an address relative to itself,
+    # so the mathematics also works when the site lives under a sub-path.
+    html-math-method:
+      method: mathjax
+      url: libs/mathjax/tex-chtml-full.js
+
+website:
+  title: MetricCookbook
+  site-url: https://konstantinushenin.github.io/MetricCookbook/
+  navbar:
+    left:
+      - text: Home
+        href: index.qmd
+      - text: Part I
+        href: pages/part-i/index.qmd
+  sidebar:
+    - id: part-i
+      title: "Part I"
+      style: floating
+      contents:
+        - section: "Part I"
+          href: pages/part-i/index.qmd
+          contents:
+            - section: "Binary Classification"
+              href: pages/part-i/binary-classification/index.qmd
+              contents:
+                - pages/part-i/binary-classification/binary-cross-entropy.qmd

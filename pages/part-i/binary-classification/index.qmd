@@ -1,0 +1,20 @@
+---
+title: "Binary Classification"
+type: Landing page
+---
+
+<!-- mc:start text -->
+
+Binary classification decides between two classes, the label 1 and the label 0. A model gives the probability $p$ of the label 1.
+
+This section holds the losses that train and judge such a model. Each loss is small when the model gives a high probability to the right label and large when it does not.
+
+<!-- mc:end text -->
+
+## Entries
+
+<!-- mc:start entries -->
+
+- [Binary-cross entropy (BCE)](binary-cross-entropy.qmd)
+
+<!-- mc:end entries -->

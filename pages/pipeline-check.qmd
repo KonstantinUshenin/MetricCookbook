@@ -1,0 +1,45 @@
+---
+title: "Pipeline check"
+---
+
+This page is temporary. It exists to show that the build carries the six kinds of content of the handbook: text, mathematics, Python code, Lean, a plot and an interactive widget. It is removed when real pages exist.
+
+## Text {#sec-text}
+
+Binary cross-entropy is the loss of a classifier with two classes. It is small when the model gives a high probability to the right class and grows without bound when it gives a low probability to the right class.
+
+## Mathematics {#sec-math}
+
+For the predicted probability $p$ of the label 1 and the label $y \in \{0, 1\}$, the loss of one example is
+
+$$
+\mathcal{L}(p, y) = -\bigl(y \log p + (1 - y) \log (1 - p)\bigr)
+$$ {#eq-bce}
+
+Written with the logit $z$, where $p = \sigma(z) = 1 / (1 + e^{-z})$, the same loss is $\log(1 + e^{z}) - y z$. This form has no logarithm of a number close to zero.
+
+## Python code {#sec-python}
+
+The listing is read from the file `code_samples/pipeline-check/bce_numpy.py`. The build never runs it.
+
+```{.python filename="code_samples/pipeline-check/bce_numpy.py"}
+{{< include /code_samples/pipeline-check/bce_numpy.py >}}
+```
+
+## Lean {#sec-lean}
+
+The listing is read from the file `lean/pipeline-check/bce.lean`.
+
+```{.lean filename="lean/pipeline-check/bce.lean"}
+{{< include /lean/pipeline-check/bce.lean >}}
+```
+
+## Plots {#sec-plots}
+
+![Binary cross-entropy against the predicted probability, for both labels.](/figures/pipeline-check/bce_curve.svg){#fig-bce-curve}
+
+![Precision and recall against the decision threshold, on a made-up data set.](/figures/pipeline-check/threshold_curve.svg){#fig-threshold-curve}
+
+## Interactive widget {#sec-widget}
+
+{{< include /figures/pipeline-check/interactive.html >}}

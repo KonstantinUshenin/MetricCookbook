@@ -1,0 +1,9 @@
+---
+title: MetricCookbook
+---
+
+A handbook of deep-learning losses and metrics: every term with its definition, the mathematics, code in PyTorch and JAX, plots, and proofs in Lean.
+
+This home page is a placeholder. The cover page and the navigation are designed in the specification `003-handbook-shell-design`.
+
+One page exists to check the build: the [pipeline check](pages/pipeline-check.qmd).

@@ -1,0 +1,24 @@
+---
+title: "Part I"
+type: Landing page
+---
+
+<!-- mc:start text -->
+
+Part I covers the losses of classification, the task of giving each input one of a fixed set of labels.
+
+Its first section is [Binary Classification](binary-classification/index.qmd), for the case of two labels.
+
+<!-- mc:end text -->
+
+## Sections
+
+- [Binary Classification](binary-classification/index.qmd)
+
+## Entries
+
+<!-- mc:start entries -->
+
+- [Binary-cross entropy (BCE)](binary-classification/binary-cross-entropy.qmd)
+
+<!-- mc:end entries -->

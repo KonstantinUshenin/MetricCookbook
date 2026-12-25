@@ -1,0 +1,112 @@
+---
+title: "Binary-cross entropy (BCE)"
+topic: "Binary-cross entropy"
+type: Long Page
+aliases: []
+symbols:
+  - p
+  - y
+  - n
+  - L
+  - z
+  - σ
+---
+
+<!-- mc:start text -->
+
+Binary cross entropy is the standard loss for a classifier with two classes. The mathematics section below defines it and states its properties; the page then gives the same statement in Lean, code in PyTorch and JAX, and an interactive view of the loss.
+
+<!-- mc:end text -->
+
+## Mathematics {#sec-math}
+
+<!-- mc:start math -->
+
+Binary cross entropy is the negative log-likelihood of the true label under a model that gives the probability $p$ to the label $1$: the loss of one example is minus the logarithm of the probability the model gives to that label.
+
+$$
+\operatorname{BCE}(p, y) = -\bigl[\, y \log p + (1 - y) \log (1 - p) \,\bigr]
+$$ {#eq-binary-cross-entropy-definition}
+
+The symbols are those of the shared notation of the handbook: $p \in (0, 1)$ is the probability the model gives to the label $1$, $y \in \{0, 1\}$ is the true label and $\log$ is the natural logarithm. Only one of the two terms is active: $\operatorname{BCE}(p, 1) = -\log p$ and $\operatorname{BCE}(p, 0) = -\log (1 - p)$.
+
+The loss of a batch of $n$ examples is the mean of the losses of its examples,
+
+$$
+L = \frac{1}{n} \sum_{i=1}^{n} \operatorname{BCE}(p_i, y_i),
+$$ {#eq-binary-cross-entropy-batch}
+
+with $p_i$ and $y_i$ the prediction and the label of the $i$-th example.
+
+**Range.** For $0 < p < 1$ both $p$ and $1 - p$ lie in $(0, 1)$, so $\log p \le 0$ and $\log (1 - p) \le 0$. The brackets hold a number $\le 0$, and the minus sign makes it a number $\ge 0$: $\operatorname{BCE}(p, y) \ge 0$, and $L \ge 0$ as a mean of such numbers.
+
+**Minimum.** The loss is zero exactly at a perfect prediction, $p = y$. For $y = 1$, $\operatorname{BCE}(p, 1) = -\log p$ vanishes only when $\log p = 0$, that is $p = 1$. For $y = 0$ the same argument on $1 - p$ gives $p = 0$. Everywhere else the loss is strictly positive.
+
+**Behaviour at the ends.** For $y = 1$ the loss strictly decreases as $p$ grows, because $\tfrac{\mathrm{d}}{\mathrm{d}p}(-\log p) = -1/p < 0$. It falls to $0$ as $p \to 1$ and grows without bound as $p \to 0$: at $p = 10^{-3}$ it is already $3 \log 10 \approx 6.908$. For $y = 0$ the roles are exchanged, since $\operatorname{BCE}(p, 0) = \operatorname{BCE}(1 - p, 1)$. An uninformative prediction $p = \tfrac12$ costs $\log 2 \approx 0.6931$ for either label.
+
+**Gradient.** Only the active term depends on $p$, so
+
+$$
+\frac{\partial \operatorname{BCE}(p, y)}{\partial p} = -\frac{y}{p} + \frac{1 - y}{1 - p} = \frac{p - y}{p (1 - p)}.
+$$ {#eq-binary-cross-entropy-gradient}
+
+With the logit $z = \log \dfrac{p}{1 - p}$, that is $p = \sigma(z) = \dfrac{1}{1 + e^{-z}}$, one has $\tfrac{\mathrm{d}p}{\mathrm{d}z} = p (1 - p)$, and the chain rule gives
+
+$$
+\frac{\partial \operatorname{BCE}(p, y)}{\partial z} = p - y,
+\qquad
+\operatorname{BCE}(p, y) = \log \bigl(1 + e^{z}\bigr) - y z.
+$$ {#eq-binary-cross-entropy-logit}
+
+The last form has no logarithm of a number close to zero, so it is the one to compute with when the prediction is confident.
+
+Related terms are the sigmoid, categorical cross entropy and the Kullback–Leibler divergence, whose pages are not written yet; there is no link to give here.
+
+<!-- mc:end math -->
+
+## Formal statement {#sec-lean}
+
+<!-- mc:start lean -->
+
+```{.lean}
+{{< include /lean/part-i/binary-classification/binary-cross-entropy.lean >}}
+```
+
+<!-- mc:end lean -->
+
+## Code examples {#sec-code}
+
+<!-- mc:start code -->
+
+Both files compute the mean loss of a batch from the logits, with the form of equation @eq-binary-cross-entropy-logit, so the result stays finite when the prediction is confident. PyTorch has the function as `torch.nn.functional.binary_cross_entropy_with_logits` and JAX as `jax.nn.binary_cross_entropy_with_logits`; the functions below write the same expression out.
+
+::: {.panel-tabset group="library"}
+## PyTorch
+
+```{.python}
+{{< include /code_samples/part-i/binary-classification/binary-cross-entropy_torch.py >}}
+```
+
+## JAX
+
+```{.python}
+{{< include /code_samples/part-i/binary-classification/binary-cross-entropy_jax.py >}}
+```
+
+:::
+
+<!-- mc:end code -->
+
+## Figures {#sec-figures}
+
+<!-- mc:start figures -->
+
+<!-- mc:end figures -->
+
+## Interactive widgets {#sec-widgets}
+
+<!-- mc:start widgets -->
+
+{{< include /figures/part-i/binary-classification/binary-cross-entropy_loss.html >}}
+
+<!-- mc:end widgets -->
