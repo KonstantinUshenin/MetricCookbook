@@ -4,118 +4,171 @@
 
 **Created**: 2026-12-25
 
+**Updated**: 2026-12-26: the user fixed the list of skills to four.
+
 **Status**: Draft
 
-**Input**: User description: "All content is AI generated with various model. I need a set of skills with one prefix (`md-***`) that create page with specific path and basic skeleton. Other commands must write important blocks in the pages one by one" — prefix corrected by the user on 2026-12-25: `mc-`.
+**Input**: User description: "All content is AI generated with various model. I need a set of skills with one prefix (`md-***`) that create page with specific path and basic skeleton. Other commands must write important blocks in the pages one by one" — prefix corrected by the user on 2026-12-25: `mc-`. Added by the user on 2026-12-26: "do not include specific skill list. I need 1. Skill to create skeleton of the page (must accept `{part}/{section}/{term}` and topic) 2. Skill that write math and lean 3. Skill that create code examples 4. Skill that create figures and widgets".
+
+## The Four Skills
+
+The authoring suite is these four skills and no others. The names are the agent's choice, not the user's (see Assumptions).
+
+| # | Skill | It creates | The author gives it |
+|---|---|---|---|
+| 1 | `mc-skeleton` | The skeleton of a page, the files that go with it, and the landing page of a new part or section | `{part}/{section}/{term}`, the topic, and the page type (Long Page or Short Page) |
+| 2 | `mc-math-lean` | The mathematics of the term, and its Lean definitions and proofs | `{part}/{section}/{term}` |
+| 3 | `mc-code` | The code examples, in PyTorch and in JAX, with their test | `{part}/{section}/{term}` |
+| 4 | `mc-figures` | The figures and the interactive widgets | `{part}/{section}/{term}` |
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Create a New Page with Path and Basic Skeleton (Priority: P1)
+### User Story 1 - Create the Skeleton of a Page (Priority: P1)
 
-An author invokes a page-creation skill from the `mc-***` family with a target `{part}/{section}/{term}` path and page type (Long Page or Short Page) so the skill generates a valid, ready-to-fill page skeleton in the exact right location without manual formatting.
+An author gives the skeleton skill a `{part}/{section}/{term}` path and a topic, so that the skill makes a valid, ready-to-fill page skeleton at the right place, with a header about that topic, without manual formatting.
 
-**Why this priority**: Consistent paths, metadata headers, and section skeletons ensure that all downstream AI models—regardless of model family—start from a uniform, predictable page structure that fits the handbook hierarchy and build pipeline.
+**Why this priority**: Consistent paths, metadata headers, and section skeletons ensure that all downstream AI models—regardless of model family—start from a uniform, predictable page structure that fits the handbook hierarchy and build pipeline. The topic is what makes the header describe the term instead of a placeholder.
 
-**Independent Test**: Invoke the page-scaffolding skill with a new `{part}/{section}/{term}` path for a Long Page and separately for a Short Page (including target canonical path); verify both files are created at the exact expected paths with all required skeleton sections and valid metadata, without modifying any existing pages.
+**Independent Test**: Give the skill a new `{part}/{section}/{term}` path and a topic, once for a Long Page and once for a Short Page; both files exist at the expected paths with every part of the skeleton and a header that describes the topic, and no existing page is changed.
 
 **Acceptance Scenarios**:
 
-1. **Given** an author specifies a new `{part}/{section}/{term}` path and selects the Long Page type, **When** the page-creation `mc-***` skill runs, **Then** a new page file is created at the exact target path containing the required header metadata and ordered empty/marked skeleton blocks for the handbook's supported content kinds.
-2. **Given** an author specifies a new `{part}/{section}/{term}` path and selects the Short Page type with a canonical Long Page reference, **When** the page-creation `mc-***` skill runs, **Then** a Short Page skeleton is created with brief-definition placeholders and a direct reference slot pointing to the canonical Long Page.
-3. **Given** an author invokes the page-creation skill for a `{part}/{section}/{term}` path that already exists, **When** the skill checks the target path, **Then** it refuses to silently overwrite the existing page and reports the conflict clearly.
-4. **Given** an author scaffolds a Long Page, **When** the skill finishes, **Then** the entry's companion files (the PyTorch and JAX code files, their test file, a figure script, and the Lean file) exist at the paths the naming rules prescribe.
+1. **Given** an author gives a new `{part}/{section}/{term}` path and a topic and selects the Long Page type, **When** `mc-skeleton` runs, **Then** a new page file is created at the exact target path with a header written from the topic and the marked, empty blocks of the template in their order.
+2. **Given** an author gives a new path and a topic and selects the Short Page type with a canonical Long Page reference, **When** `mc-skeleton` runs, **Then** a Short Page skeleton is created with brief-definition placeholders and a direct reference slot pointing to the canonical Long Page.
+3. **Given** an author invokes `mc-skeleton` for a `{part}/{section}/{term}` path that already exists, **When** the skill checks the target path, **Then** it refuses to silently overwrite the existing page and reports the conflict clearly.
+4. **Given** an author scaffolds a Long Page, **When** the skill finishes, **Then** the entry's companion files (the PyTorch and JAX code files, their test file, a figure script, and the Lean file) exist at the paths the naming rules prescribe, each in a state that the site builds.
 5. **Given** an author scaffolds a new part or a new section, **When** the skill finishes, **Then** its landing page exists with a skeleton made of a short description of the part or section and the list of its entries.
+6. **Given** a Long Page that was just scaffolded and has nothing written on it yet, **When** the site is built, **Then** the build succeeds and the page is part of the site.
 
 ---
 
-### User Story 2 - Author Individual Content Blocks One by One (Priority: P2)
+### User Story 2 - Write the Mathematics and the Lean (Priority: P2)
 
-An author invokes dedicated block-writing skills from the `mc-***` family one at a time to populate or refine a single content block on a page (such as prose explanation, LaTeX mathematical definition, switchable PyTorch/JAX Python examples, code-generated plots, interactive widgets/plots, or Lean definitions and proofs) without disturbing any other block on the page.
+An author gives the mathematics-and-Lean skill a page, so that the mathematical definitions and derivations on the page and the Lean definitions and proofs are written together, from one definition and with the same symbols, without touching any other block.
 
-**Why this priority**: Writing complex handbook entries one block at a time lets the author combine different AI models for different strengths (for example, one model for LaTeX derivations, another for PyTorch/JAX code, another for Lean proofs), review incrementally, and retry any single block without regenerating the entire page.
+**Why this priority**: A term's mathematics is what its code, its figures and its proof all express. Writing the mathematics and the Lean together keeps them the same statement, and lets a model that is strong at proofs do both.
 
-**Independent Test**: Take a freshly scaffolded Long Page, invoke one block-writing `mc-***` skill (for example, to author the LaTeX mathematical definition or the switchable PyTorch/JAX code block), and verify that only the targeted block is populated/updated while all other skeleton blocks and page metadata remain intact.
+**Independent Test**: On a scaffolded Long Page run `mc-math-lean`; the mathematics blocks of the page and the Lean file are filled with content that uses the shared notation, the page shows the Lean file, and every other block is as before.
 
 **Acceptance Scenarios**:
 
-1. **Given** a scaffolded Long Page with empty or placeholder blocks, **When** the author invokes a specific block-writing `mc-***` skill for one target block, **Then** only that targeted block is written with complete, render-ready content and all other blocks on the page remain unchanged.
-2. **Given** a Long Page where one block has already been authored, **When** the author invokes a different `mc-***` block-writing skill for another block (or re-runs the same skill to revise its own block), **Then** the targeted block is updated cleanly while previously completed unrelated blocks are preserved verbatim.
-3. **Given** the set of block-writing `mc-***` skills, **When** an author reviews available `mc-***` skills, **Then** every supported handbook content kind (prose/header, LaTeX math, switchable PyTorch/JAX Python examples, code-generated plots, interactive widgets/plots, and Lean definitions/proofs) is covered by a clearly named, focused `mc-***` skill.
+1. **Given** a scaffolded Long Page with empty mathematics blocks, **When** `mc-math-lean` runs, **Then** the mathematics blocks of the page and the Lean file are written, the page shows the Lean file as a listing, and every other block of the page is unchanged.
+2. **Given** a page whose mathematics is written, **When** `mc-math-lean` runs again, **Then** only the mathematics blocks and the Lean file change, and blocks written by the other skills are preserved verbatim.
+3. **Given** a statement of the page that the skill cannot express in Lean, **When** the skill finishes, **Then** it does not present a proof it did not write: the Lean file says which statements are formalized and which are not.
 
 ---
 
-### User Story 3 - Run Skills Reliably Across Diverse AI Models (Priority: P3)
+### User Story 3 - Create the Code Examples (Priority: P3)
 
-An author invokes any `mc-***` skill using different AI models and receives consistent, structurally valid output that follows the project's specifications and constitution without relying on model-specific hidden conventions.
+An author gives the code skill a page, so that the PyTorch and the JAX examples are written as files, with a test, and are shown on the page as listings the reader can switch between, without touching any other block.
+
+**Why this priority**: The code is the evidence of a page. Written as tested files it can be checked by a machine, and one skill for both libraries keeps the two versions the same computation.
+
+**Independent Test**: On a scaffolded Long Page run `mc-code`; the two code files exist, their test passes, the page shows both listings, and every other block is as before.
+
+**Acceptance Scenarios**:
+
+1. **Given** a scaffolded Long Page, **When** `mc-code` runs, **Then** the PyTorch file and the JAX file exist, their test file exists, the page shows both as listings that the reader can switch between, and every other block of the page is unchanged.
+2. **Given** the term's mathematics on the page, **When** `mc-code` writes the code, **Then** both versions compute what the mathematics defines.
+3. **Given** code whose test fails, **When** `mc-code` finishes a run, **Then** it reports the failure and does not describe the block as done.
+4. **Given** a page with code, **When** `mc-code` runs again, **Then** only the code files, the test file and the code blocks of the page change.
+
+---
+
+### User Story 4 - Create the Figures and the Widgets (Priority: P4)
+
+An author gives the figures skill a page, so that the plots are made by scripts and the widgets run in the reader's browser, and the page shows them, without touching any other block.
+
+**Why this priority**: A figure that a script computes can be made again when the term's code changes. A widget that needs nothing from the Internet keeps the site static and works offline.
+
+**Independent Test**: On a scaffolded Long Page run `mc-figures`; each figure exists as a file before the page shows it, the widget works with the connection to the Internet cut, and every other block is as before.
+
+**Acceptance Scenarios**:
+
+1. **Given** a scaffolded Long Page, **When** `mc-figures` runs, **Then** every plot exists as a file, the page shows each plot and each widget in its own block, and every other block of the page is unchanged.
+2. **Given** a figure that shows what the code of the page computes, **When** `mc-figures` makes that figure, **Then** the script computes the figure from that code and holds no numbers typed by hand in its place.
+3. **Given** a widget on a page, **When** a reader opens the page without a connection to the Internet, **Then** the widget works.
+4. **Given** a page with figures, **When** `mc-figures` runs again, **Then** only the figure scripts, the figure files and the figure and widget blocks of the page change.
+
+---
+
+### User Story 5 - Run Skills Reliably Across Diverse AI Models (Priority: P5)
+
+An author invokes any of the four `mc-***` skills using different AI models and receives consistent, structurally valid output that follows the project's specifications and constitution without relying on model-specific hidden conventions.
 
 **Why this priority**: Because content is generated across various AI models, every skill must encode explicit, self-contained instructions, input expectations, block boundaries, and output constraints so weaker or unfamiliar models still produce valid, buildable pages.
 
-**Independent Test**: Execute the same `mc-***` scaffolding skill and a block-writing skill with two different AI models on equivalent test inputs and verify both produce structurally compatible outputs that pass site build checks and respect constitution boundaries.
+**Independent Test**: Execute `mc-skeleton` and each of the three writing skills with two different AI models on equivalent inputs and verify both produce structurally compatible outputs that pass site build checks and respect constitution boundaries.
 
 **Acceptance Scenarios**:
 
-1. **Given** any `mc-***` skill definition, **When** a human or AI agent inspects it, **Then** it shares the common `mc-` naming prefix, states its exact scope, required inputs, target block markers, and constraints clearly without depending on external undocumented conventions.
+1. **Given** any of the four `mc-***` skill definitions, **When** a human or AI agent inspects it, **Then** it shares the common `mc-` naming prefix, states its exact scope, required inputs, target block markers, and constraints clearly without depending on external undocumented conventions.
 2. **Given** an AI model executes any `mc-***` skill, **When** the skill completes, **Then** its output conforms to the project constitution (static by construction, supported content kinds, open by default, Spec Kit specifications as single source of truth) and does not touch `docs/.ideas/`.
 
 ---
 
 ### Edge Cases
 
-- **Invoking a block-writing skill on an unscaffolded page or incompatible page type**: If a block-writing skill (for example, Lean proof authoring) is invoked on a Short Page or a file missing expected block boundaries, the skill MUST stop with a clear explanation instead of corrupting the page structure.
-- **Partial or noisy output from a weaker AI model**: Skill instructions MUST enforce clear block delimiters and self-check criteria so a single block-writing run does not leak edits into adjacent sections or delete neighboring blocks.
-- **Missing prerequisite context**: If a block-writing skill needs the term's mathematical definition or page header metadata and that prerequisite block is still an empty placeholder, the skill MUST clearly warn or request the prerequisite block rather than inventing conflicting notation.
+- **A writing skill on the wrong page**: If `mc-math-lean`, `mc-code` or `mc-figures` is invoked on a page that was never scaffolded, on a Short Page, or on a file missing the expected block boundaries, the skill MUST stop with a clear explanation instead of corrupting the page structure.
+- **No topic given**: If `mc-skeleton` is invoked with a path but without a topic, it MUST NOT invent one; it asks for the topic and creates nothing.
+- **Partial or noisy output from a weaker AI model**: Skill instructions MUST enforce clear block delimiters and self-check criteria so a single run of a writing skill does not leak edits into adjacent sections or delete neighboring blocks.
+- **Missing prerequisite context**: If `mc-math-lean` needs the page header, or if `mc-code` or `mc-figures` needs the term's mathematics and that block is still an empty placeholder, the skill MUST clearly warn or request the prerequisite block rather than inventing a definition or a notation.
 - **Invalid target path**: If an author supplies a malformed path that does not conform to `{part}/{section}/{term}` (or attempts to target `docs/.ideas/`), the skill MUST reject the path with a clear error message.
 - **Skill discovery across tools**: Every skill in the suite MUST share the exact `mc-` prefix and follow a consistent structure so contributors and agents can discover the entire authoring suite at a glance.
 - **Companion file that already exists**: When a page is scaffolded and one of its companion files already exists, the skill MUST leave that file untouched and report it.
-- **Short Page**: The scaffolding skill MUST NOT create companion files for a Short Page, because a Short Page carries no code, figures, or Lean.
-- **Two models, two notations**: Without a shared notation two models may write the same quantity with different symbols; every skill that writes mathematics MUST take its symbols from the shared notation.
+- **Short Page**: `mc-skeleton` MUST NOT create companion files for a Short Page, because a Short Page carries no code, figures, or Lean.
+- **Two models, two notations**: Without a shared notation two models may write the same quantity with different symbols; `mc-math-lean` and every other skill that writes mathematics MUST take its symbols from the shared notation.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: All AI authoring skills in the project MUST share a single uniform naming prefix `mc-***` so the entire authoring toolkit is immediately recognizable and discoverable.
-- **FR-002**: The `mc-***` skill suite MUST include a page-scaffolding skill that creates a new page at a specified `{part}/{section}/{term}` path with its basic skeleton and header metadata, supporting both Long Page and Short Page types (aligning with `004-page-hierarchy-aliases`).
-- **FR-003**: The page-scaffolding skill MUST reject invalid paths and MUST NOT silently overwrite an already existing page at the target path.
-- **FR-004**: The `mc-***` skill suite MUST provide dedicated, single-purpose block-writing skills that write or update the handbook's important content blocks one by one, covering at minimum:
-  - page header metadata and conceptual prose explanation,
-  - mathematical definitions and derivations in LaTeX,
-  - switchable PyTorch and JAX Python code examples,
-  - code-generated static plots,
-  - client-side interactive widgets and interactive plots,
-  - formal definitions and proofs in Lean.
-- **FR-005**: Each block-writing `mc-***` skill MUST scope its edits strictly to its designated block on the target page so that authoring or regenerating one block never alters or erases other blocks on the page (Constitution Principle II).
-- **FR-006**: Every `mc-***` skill MUST produce static-compatible outputs that require no application server at visit time and require no committed secrets or credentials (Constitution Principles I & III).
+- **FR-002**: The authoring skills MUST be exactly the four named in the section "The Four Skills": `mc-skeleton`, `mc-math-lean`, `mc-code` and `mc-figures`. No other skill belongs to the authoring suite.
+- **FR-003**: The skeleton skill `mc-skeleton` MUST accept a `{part}/{section}/{term}` path and a topic. It MUST support both Long Page and Short Page types (aligning with `004-page-hierarchy-aliases`). It MUST use the topic to write the header of the page. It MUST reject invalid paths and MUST NOT silently overwrite an already existing page at the target path.
+- **FR-004**: Each writing skill MUST write the blocks listed for it here and no others:
+  - `mc-math-lean`: the mathematical definitions and derivations of the term on the page, and the Lean definitions and proofs in the Lean file;
+  - `mc-code`: the PyTorch and the JAX code files, their test file, and the listings on the page;
+  - `mc-figures`: the scripts that make the plots, the interactive widgets, and the blocks on the page that show them.
+- **FR-005**: Each writing skill MUST scope its edits strictly to its own files and blocks on the target page so that authoring or regenerating them never alters or erases other blocks on the page (Constitution Principle II).
+- **FR-006**: Every `mc-***` skill MUST produce static-compatible outputs that require no application server at visit time and require no committed secrets or credentials (Constitution Principles I & III). An interactive widget MUST work with no file loaded from the Internet.
 - **FR-007**: Every `mc-***` skill MUST be self-contained and model-agnostic—explicitly documenting its purpose, inputs, target block markers, formatting rules, and boundaries—so different AI models can invoke it reliably.
 - **FR-008**: Every `mc-***` skill MUST treat Spec Kit specifications (`specs/`) and the project constitution as the single source of truth (Constitution Principle IV) and MUST NOT read from or modify `docs/.ideas/` during page creation or block authoring unless explicitly instructed by the user (Constitution Principle V).
-- **FR-009**: When scaffolding a Long Page, the skill MUST also create the entry's companion files: the PyTorch code file, the JAX code file, their test file, a figure script, and the Lean file. Every companion file MUST be named from the term's path and a fixed suffix per kind of file, and each kind MUST sit in its own folder that mirrors the `{part}/{section}` path, so that every skill finds them without being told.
-- **FR-010**: The project MUST hold one shared notation — a list of symbols and what each one means — and every skill that writes mathematics MUST follow it, so that pages written by different models use the same symbol for the same quantity. A page that uses a symbol differently MUST say so in its symbol table.
-- **FR-011**: The page-scaffolding skill MUST also create the landing page of a new part and of a new section, with a skeleton made of a short description of the part or section and the list of its entries.
+- **FR-009**: When scaffolding a Long Page, `mc-skeleton` MUST also create the entry's companion files: the PyTorch code file, the JAX code file, their test file, a figure script, and the Lean file. Every companion file MUST be named from the term's path and a fixed suffix per kind of file, and each kind MUST sit in its own folder that mirrors the `{part}/{section}` path, so that every skill finds them without being told. Every file the skill creates MUST be in a state that the site builds.
+- **FR-010**: The project MUST hold one shared notation — a list of symbols and what each one means — and `mc-math-lean` and every other skill that writes mathematics MUST follow it, so that pages written by different models use the same symbol for the same quantity. A page that uses a symbol differently MUST say so in its symbol table.
+- **FR-011**: The skeleton skill MUST also create the landing page of a new part and of a new section, with a skeleton made of a short description of the part or section and the list of its entries.
 - **FR-012**: Every skill that checks generated pages, whenever one is added, MUST use the same `mc-` prefix as the authoring skills.
+- **FR-013**: Every writing skill MUST accept a `{part}/{section}/{term}` path and MUST find the page and its companion files by the naming rules of FR-009, without being told their paths.
+- **FR-014**: `mc-code` MUST run the test of the code it wrote before it reports the block as done, and MUST report a failing test as a failure.
 
 ### Key Entities
 
-- **Authoring Skill (`mc-***`)**: A reusable, model-agnostic instruction unit sharing the `mc-` prefix that performs one focused authoring action (either scaffolding a page skeleton or authoring one specific content block).
-- **Page Skeleton**: A newly created page file at `{part}/{section}/{term}` containing structured header metadata and clearly delimited placeholder blocks ready for incremental block-by-block authoring.
+- **Authoring Skill (`mc-***`)**: A reusable, model-agnostic instruction unit sharing the `mc-` prefix that performs one focused authoring action. The suite has four: one that scaffolds a page, and three that each write one kind of content.
+- **Topic**: What the page is about, in the author's words. It is given to `mc-skeleton` together with the path and is what the header of the page is written from.
+- **Page Skeleton**: A newly created page file at `{part}/{section}/{term}` containing a header written from the topic and clearly delimited placeholder blocks ready for the three writing skills.
 - **Content Block**: A single, clearly bounded section of a handbook page (such as prose, LaTeX math, PyTorch/JAX code, generated plot reference, interactive widget, or Lean formalization) that can be authored, reviewed, or replaced independently.
-- **Block Boundary Marker**: A predictable heading or structural delimiter in the page skeleton that lets a block-writing skill locate and replace only its own block safely.
+- **Block Boundary Marker**: A predictable heading or structural delimiter in the page skeleton that lets a writing skill locate and replace only its own blocks safely.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of authoring skills in the repository share the `mc-` prefix and cover page skeleton creation plus every one of the six constitution content kinds.
-- **SC-002**: Using the page-scaffolding `mc-***` skill, an author or AI agent can create a structurally valid Long Page or Short Page skeleton at a specified `{part}/{section}/{term}` path in a single invocation with 0 path errors.
-- **SC-003**: Running any block-writing `mc-***` skill on a page modifies strictly its designated block and leaves 100% of unrelated blocks on the page unchanged.
-- **SC-004**: A page progressively populated block by block using the `mc-***` skills across at least two different AI models builds cleanly into the static site with 0 structural or syntax errors.
+- **SC-001**: The authoring suite consists of exactly 4 skills, all with the `mc-` prefix: one for the page skeleton, and one each for mathematics with Lean, for code examples, and for figures with widgets.
+- **SC-002**: Using `mc-skeleton`, an author or AI agent can create a structurally valid Long Page or Short Page skeleton, with a header that describes the topic, at a specified `{part}/{section}/{term}` path in a single invocation with 0 path errors.
+- **SC-003**: Running any writing skill on a page modifies strictly its own files and blocks and leaves 100% of the unrelated blocks on the page unchanged.
+- **SC-004**: A page written with the four skills across at least two different AI models builds cleanly into the static site with 0 structural or syntax errors, both right after `mc-skeleton` and after each further skill.
 - **SC-005**: 0 invocations of `mc-***` skills modify files inside `docs/.ideas/` or require secrets/authentication.
 
 ## Assumptions
 
 - The `mc-***` skills are intended for AI-assisted authoring by contributors and agents and are not executed automatically during site builds or GitHub Pages publication.
-- Verification, derivation-checking, or release-gating skills may be added later under the same `mc-***` prefix, but this specification focuses on the core page-scaffolding skill and individual block-writing skills.
-- Manual image placement under `figures/{part}/{section}` remains a user action; the plot and visual block skills reference figure paths cleanly without fabricating user-supplied manual images.
-- Specific skill file packaging format and exact list of individual `mc-***` skill names (for example, separating or grouping PyTorch/JAX code and plot generation) will be finalized during planning.
+- Verification, derivation-checking, or release-gating skills may be added later under the same `mc-***` prefix, but this specification covers the four authoring skills only.
+- Manual image placement under `figures/{part}/{section}` remains a user action; `mc-figures` references figure paths cleanly without fabricating user-supplied manual images.
+- The names `mc-skeleton`, `mc-math-lean`, `mc-code` and `mc-figures` are the agent's choice, made in the noun style of the check skills the user's draft names (`mc-code-check`, `mc-skeleton-check`). The user asked for the four skills and what each does, not for names.
+- The three writing skills take the path of the page as well as the term, so that they find the page and its companion files by the naming rules. Agent's default, not chosen by the user.
+- What `mc-skeleton` does with the topic: it writes the header of the page from it. It does not write the text of the page. Agent's default, not chosen by the user.
+- No skill writes the text of a page. The author's agent writes text directly; the skills are for the parts that need fixed rules: the skeleton, mathematics with Lean, code, figures and widgets. Agent's default, not chosen by the user.
+- How a skill is stored as a file is decided during planning.
 - Companion file names, not chosen by the user: `code_samples/{part}/{section}/{term}_torch.py` and `{term}_jax.py`, `tests/{part}/{section}/test_{term}.py`, `plots/{part}/{section}/{term}_{figure}.py`, and `lean/{part}/{section}/{term}.lean`.
-- The shared notation is one file in the repository that every mathematics-writing skill reads before writing; agent's default, not chosen by the user.
+- The shared notation is one file in the repository that `mc-math-lean` reads before writing; agent's default, not chosen by the user.
 - The skeleton of a landing page (a short description and the list of entries) is the agent's default; its sections are not chosen yet.

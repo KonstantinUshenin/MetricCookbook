@@ -211,6 +211,12 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# Made by the build (doit, Quarto)
+.doit.db*
+_site/
+.quarto/
+figures/
+
 # PyPI configuration file
 .pypirc
 
@@ -221,3 +227,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/.quarto/
+**/*.quarto_ipynb

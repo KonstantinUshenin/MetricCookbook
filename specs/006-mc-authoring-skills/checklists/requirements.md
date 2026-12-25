@@ -2,6 +2,7 @@
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-25
+**Validated again**: 2026-12-26, after the user fixed the list of skills to four
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -32,3 +33,4 @@
 ## Notes
 
 - Validation passed on iteration 1: all checklist items pass, 0 `[NEEDS CLARIFICATION]` markers remain. Captures the user-requested `mc-***` skill prefix, multi-model portability, `{part}/{section}/{term}` page skeleton creation (Long & Short pages), and isolated one-by-one block authoring across all content kinds, while respecting all five constitution principles (I–V).
+- Validated again on 2026-12-26 after the change asked for by the user: the spec now names the four skills (`mc-skeleton` with path and topic, `mc-math-lean`, `mc-code`, `mc-figures`) in FR-002, and has one user story per skill. All 16 items pass; 0 `[NEEDS CLARIFICATION]` markers. The skill names and three points about inputs and text are the agent's defaults, written under Assumptions for the user to confirm or change.

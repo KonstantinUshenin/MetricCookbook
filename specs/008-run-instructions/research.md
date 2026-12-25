@@ -39,7 +39,8 @@
 
 ## 4. The local address
 
-- **Decision**: fix the port in the Quarto project settings (`preview: port: 4321`, `browser: false`). README states `http://127.0.0.1:4321` and says that another port is chosen and printed when this one is taken. The port number is the agent's default, not chosen by the user.
+- **Decision**: fix the port in the Quarto project settings (`project.preview.port: 4321` and `project.preview.browser: false`, nested under `project`). README states `http://127.0.0.1:4321` and says that another port is chosen and printed when this one is taken. The port number is the agent's default, not chosen by the user.
+- **Checked on 2026-12-26**: the `preview` key must sit under `project`. At the top level of `_quarto.yml` Quarto ignores it without a message and listens on a random port; the long check failed on that, and passed after the key was moved (spec 002, research.md, D7).
 - **Rationale**: for Quarto, `--port` is a suggestion; the default is a random port between 3000 and 8000, and a busy port is replaced by another random one. A fixed port lets README state the address (FR-006) and lets the check wait for it. Not opening a browser keeps the check usable on a machine without a display.
 - **Alternatives considered**: leave the default; README could not state an address.
 

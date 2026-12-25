@@ -3,4 +3,25 @@ name = "metric-cookbook"
 version = "0.1.0"
 description = "Online handbook of deep-learning losses and metrics: Quarto site, tested reference code, figure scripts."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "doit>=0.37.0",
+    "numpy>=2.5.5",
+    "seaborn>=0.13.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: runs real builds or the documented commands on a clean copy of the project (minutes)",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# A figure script starts with the two lists that the build reads from it, so its imports come later.
+"plots/**/*.py" = ["E402"]
