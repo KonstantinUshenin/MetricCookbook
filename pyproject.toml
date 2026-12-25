@@ -1,0 +1,6 @@
+[project]
+name = "metric-cookbook"
+version = "0.1.0"
+description = "Online handbook of deep-learning losses and metrics: Quarto site, tested reference code, figure scripts."
+requires-python = ">=3.12"
+dependencies = []
