@@ -1,50 +1,77 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# MetricCookbook Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Static by Construction
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The site is a static site of educational material. Everything a reader sees MUST be part of the
+published static output. No page, equation, plot, or widget MAY depend on an application server at
+visit time.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+Rationale: all content must be available on the client side without a server.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Supported Content Kinds
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+A page MUST be able to carry each of six kinds of content: text, mathematical equations, Python
+code, mathematics written in Lean, plots, and interactive widgets. A content pipeline that cannot
+carry all six does not satisfy this constitution.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Rationale: the material is educational, and these are the forms it takes.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Open by Default
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The code and the content of the site MUST be publicly available. The repository and the published
+site MUST be readable without authentication. Both are published under the repository's open
+license, the MIT License. Secrets MUST NOT be committed.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: the user has fixed that code and content are public.
+
+### IV. Specification as Single Source of Truth
+
+Spec Kit specifications (under `specs/`, governed by this constitution) MUST be treated as the
+single source of truth for building, planning, and verifying the project. Materials in
+`docs/.ideas/` are non-binding drafts whose ideas MAY change and MUST NOT override `specs/`. Agent
+memory MAY be used only when it does not collide with Spec Kit specifications or this constitution;
+whenever a conflict arises, the Spec Kit specification MUST prevail.
+
+Rationale: draft notes evolve and memory accumulates across sessions, so anchoring build work to
+Spec Kit specifications prevents superseded drafts or stale notes from driving implementation.
+
+### V. User-Owned Draft Ideas
+
+Changes to the project, codebase, or Spec Kit specifications (`specs/`) MUST NOT affect
+`docs/.ideas/`. All work inside `docs/.ideas/` is performed independently by the user; agents
+MUST NOT edit, delete, rename, or automatically sync files in `docs/.ideas/` when updating
+specifications or project artifacts.
+
+Rationale: `docs/.ideas/` is the user's personal workspace for early drafts and must stay isolated
+from automated updates or downstream specification changes.
+
+## Source Precedence
+
+When project artifacts disagree, agents and contributors MUST resolve conflicts in this strict
+order of precedence (highest first):
+
+1. **Project Constitution (`.specify/memory/constitution.md`)**: Non-negotiable principles and
+   governance rules.
+2. **Spec Kit Specifications (`specs/`)**: Single source of truth for feature requirements,
+   implementation plans, task lists, and build decisions.
+3. **Agent Memory**: Supporting cross-session context; usable only when it does not collide with
+   the constitution or `specs/`.
+4. **Draft Ideas (`docs/.ideas/`)**: User-managed draft notes and brainstorming material; never
+   authoritative over `specs/` and never modified by project or specification changes.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes conflicting drafts, memory entries, and informal practices.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- **Amendment Procedure**: Changes MUST be recorded in this file with a Sync Impact Report,
+  approved by the project owner, and reflected in any affected specifications or conflicting memory
+  entries. Amendments and specification updates MUST NOT modify `docs/.ideas/`.
+- **Versioning Policy**: Semantic versioning (`MAJOR.MINOR.PATCH`) applies: MAJOR for backward-
+  incompatible removals or redefinitions of principles; MINOR for new principles, new sections, or
+  materially expanded guidance; PATCH for clarifications, wording, or non-semantic refinements.
+- **Compliance Review**: Every specification, plan, and task review MUST verify adherence to all
+  Core Principles and the Source Precedence hierarchy before implementation proceeds.
+
+**Version**: 1.2.0 | **Ratified**: 2026-12-25 | **Last Amended**: 2026-12-25
