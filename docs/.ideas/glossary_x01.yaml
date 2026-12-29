@@ -1,0 +1,667 @@
+# Glossary of the handbook, part x01: the business metrics, the quantities a deployed model is expected to change.
+#
+# The continuation of glossary_x00.yaml. That file lists the losses and metrics a model is trained and judged on
+# offline. This one lists what a business reads to decide whether the deployed model is worth keeping.
+# A problem is a place where a deep learning model is deployed, and its entries are the metrics that place is judged by.
+#
+# Fields of an entry:
+#   name  full name, as it will appear as the page title
+#   abbr  short name used in the book; omitted when the entry has none
+#   kind  loss   = a business quantity that is differentiated directly; there are few
+#         metric = an evaluation measure
+#         both   = commonly used as a loss and reported as a metric
+#
+# `kind` keeps the three values of x00, so that the two files share one schema.
+#
+# A trailing `proxy:` comment names the entry of glossary_x00.yaml that stands in for the business metric offline,
+# where there is a standard one. The first area holds the bridge itself: how the output of a model becomes an
+# expected value, how that value is estimated from logs, and how an experiment confirms it.
+#
+# Losses are listed before metrics. An entry that belongs to several problems is repeated under each of them.
+
+- area: From Model Metric to Business Metric
+  problems:
+    - problem: Expected Value and Cost-Sensitive Decisions
+      entries:
+        - {name: "Decision-Focused Loss", abbr: "SPO", kind: loss}  # the task cost, differentiated through the downstream optimizer
+        - {name: "Expected Misclassification Cost", abbr: "EMC", kind: both}  # the cost matrix weighted by the predicted probabilities
+        - {name: "Expected Value", abbr: "EV", kind: metric}  # the payoff of acting on the model, averaged over its predictions
+        - {name: "Incremental Expected Value", kind: metric}  # over the rule the model replaces
+        - {name: "Expected Profit Curve", abbr: "Profit Curve", kind: metric}  # expected profit against the share of cases acted on
+        - {name: "Expected Value of Perfect Information", abbr: "EVPI", kind: metric}  # the ceiling for any predictor
+        - {name: "Expected Value of Imperfect Information", abbr: "EVII", kind: metric}  # the share of that ceiling the model reaches
+
+    - problem: Targeting and Uplift
+      entries:
+        - {name: "Lift", kind: metric}  # the hit rate in the share targeted, over the base rate
+        - {name: "Cumulative Gain", abbr: "Gain", kind: metric}  # the positives captured in the share targeted
+        - {name: "Top-Decile Lift", kind: metric}
+        - {name: "Average Treatment Effect", abbr: "ATE", kind: metric}
+        - {name: "Average Treatment Effect on the Treated", abbr: "ATT", kind: metric}
+        - {name: "Conditional Average Treatment Effect", abbr: "CATE", kind: metric}  # what an uplift model predicts
+        - {name: "Qini Coefficient", kind: metric}
+        - {name: "Area Under the Uplift Curve", abbr: "AUUC", kind: metric}
+
+    - problem: Offline Evaluation of Policies
+      entries:
+        - {name: "Inverse Propensity Scoring Estimate", abbr: "IPS", kind: both}  # also maximized in counterfactual learning
+        - {name: "Self-Normalized Inverse Propensity Scoring Estimate", abbr: "SNIPS", kind: metric}
+        - {name: "Direct Method Estimate", abbr: "DM", kind: metric}
+        - {name: "Doubly Robust Estimate", abbr: "DR", kind: metric}
+        - {name: "Logged-Bandit Replay Estimate", abbr: "Replay", kind: metric}
+        - {name: "Fitted Q Evaluation", abbr: "FQE", kind: metric}
+        - {name: "Effective Sample Size", abbr: "ESS", kind: metric}  # the part of the logs the importance weights leave usable
+        - {name: "Off-Policy Value Lower Bound", kind: metric}  # high-confidence; the gate for launching a policy
+
+    - problem: Online Experiments
+      entries:
+        - {name: "Minimum Detectable Effect", abbr: "MDE", kind: metric}
+        - {name: "Statistical Power", kind: metric}
+        - {name: "P-Value", kind: metric}
+        - {name: "False Discovery Rate", abbr: "FDR", kind: metric}  # over the metrics and segments read in one experiment
+        - {name: "Sample Ratio Mismatch", abbr: "SRM", kind: metric}  # the assignment counts against the intended split
+        - {name: "Relative Standard Error", abbr: "RSE", kind: metric}
+        - {name: "Pre-Test Bias", kind: metric}  # an imbalance between the arms before the experiment began
+        - {name: "A/A Test False Positive Rate", kind: metric}
+        - {name: "Novelty Effect", kind: metric}
+        - {name: "Primacy Effect", kind: metric}
+        - {name: "Long-Term Holdout Effect", kind: metric}
+        - {name: "Interference Bias", kind: metric}  # users in one arm change the outcome of the other
+        - {name: "Surrogate Index", kind: metric}  # a short-term metric calibrated to stand in for a long-term one
+
+    - problem: Proxy Validity
+      entries:
+        - {name: "Offline-Online Correlation", kind: metric}  # the offline proxy against the online metric, across model versions
+        - {name: "Offline-Online Inversion Rate", kind: metric}  # launches where the two moved in opposite directions
+        - {name: "Human-Metric Agreement", kind: metric}  # an automatic metric against human judgment
+
+- area: Advertising and Marketing
+  problems:
+    - problem: Ad Click Prediction
+      entries:
+        - {name: "Click-Through Rate", abbr: "CTR", kind: metric}  # proxy: PR-AUC for ranking; NLL, since the bid is the estimate times the value
+        - {name: "Effective Cost per Mille", abbr: "eCPM", kind: metric}  # revenue per thousand impressions
+        - {name: "Revenue per Mille", abbr: "RPM", kind: metric}
+        - {name: "Ad Fill Rate", kind: metric}
+        - {name: "Viewability Rate", kind: metric}
+        - {name: "Invalid Traffic Rate", abbr: "IVT", kind: metric}
+        - {name: "Misclick Rate", kind: metric}
+        - {name: "Bid Win Rate", kind: metric}
+        - {name: "Bid Shading Savings", kind: metric}
+        - {name: "Ad Load", kind: metric}  # ads shown per user, or per session
+
+    - problem: Ad Conversion and Attribution
+      entries:
+        - {name: "Conversion Rate", abbr: "CVR", kind: metric}
+        - {name: "Cost per Acquisition", abbr: "CPA", kind: metric}
+        - {name: "Cost per Install", abbr: "CPI", kind: metric}
+        - {name: "Return on Ad Spend", abbr: "ROAS", kind: metric}
+        - {name: "Incremental Return on Ad Spend", abbr: "iROAS", kind: metric}  # against a holdout, not against no ad
+        - {name: "Conversion Lift", kind: metric}
+        - {name: "Cost per Incremental Conversion", kind: metric}
+        - {name: "View-Through Conversions", abbr: "VTC", kind: metric}
+        - {name: "Brand Lift", kind: metric}
+
+    - problem: Audience Targeting and Uplift
+      entries:
+        - {name: "Response Rate", kind: metric}
+        - {name: "Campaign Return on Investment", abbr: "ROMI", kind: metric}  # return on marketing investment
+        - {name: "Incremental Revenue", kind: metric}
+        - {name: "Cost per Lead", abbr: "CPL", kind: metric}
+        - {name: "Wasted Treatment Share", kind: metric}  # treated prospects who would have converted anyway
+        - {name: "Average Treatment Effect", abbr: "ATE", kind: metric}
+        - {name: "Qini Coefficient", kind: metric}
+        - {name: "Area Under the Uplift Curve", abbr: "AUUC", kind: metric}
+
+    - problem: Lifecycle Messaging
+      entries:
+        - {name: "Open Rate", kind: metric}
+        - {name: "Click-Through Rate", abbr: "CTR", kind: metric}
+        - {name: "Unsubscribe Rate", kind: metric}
+        - {name: "Spam Complaint Rate", kind: metric}
+        - {name: "Deliverability Rate", kind: metric}  # the mail that reaches the inbox
+        - {name: "Bounce Rate", kind: metric}
+        - {name: "Opt-In Rate", kind: metric}
+        - {name: "Opt-Out Rate", kind: metric}
+        - {name: "Uninstall Rate", kind: metric}
+        - {name: "Incremental Purchases", kind: metric}
+
+- area: Search, Recommendation and Marketplaces
+  problems:
+    - problem: Web Search Ranking
+      entries:
+        - {name: "Click-Through Rate", abbr: "CTR", kind: metric}  # proxy: NDCG, MRR
+        - {name: "Long-Click Rate", kind: metric}  # clicks followed by a dwell time above a threshold
+        - {name: "Quick-Back Rate", kind: metric}  # clicks returned from within seconds: a misranked result
+        - {name: "Dwell Time", kind: metric}
+        - {name: "Query Abandonment Rate", kind: metric}  # results shown, nothing clicked
+        - {name: "Reformulation Rate", kind: metric}
+        - {name: "Zero Results Rate", abbr: "ZRR", kind: metric}
+        - {name: "Search Exit Rate", kind: metric}  # sessions that end on a results page
+        - {name: "Search Success Rate", kind: metric}
+        - {name: "Interleaving Preference", kind: metric}  # the interleaved comparisons a ranker wins
+        - {name: "Revenue per Search", kind: metric}
+
+    - problem: Product Search
+      entries:
+        - {name: "Add-to-Cart Rate", kind: metric}
+        - {name: "Purchase Conversion Rate", abbr: "CVR", kind: metric}
+        - {name: "Revenue per Search", kind: metric}
+        - {name: "Search Deflection Rate", kind: metric}  # searches that end without a product view
+        - {name: "Zero Results Rate", abbr: "ZRR", kind: metric}
+        - {name: "Product Return Rate", kind: metric}
+
+    - problem: Recommendation Feeds
+      entries:
+        - {name: "Click-Through Rate", abbr: "CTR", kind: metric}  # proxy: Recall@k, NDCG@k, or Replay
+        - {name: "Watch Time", kind: metric}
+        - {name: "Session Time", kind: metric}
+        - {name: "Negative Feedback Rate", kind: metric}  # "not interested" and hides
+        - {name: "Items Consumed per User", kind: metric}
+        - {name: "Catalog Coverage", kind: metric}  # the items shown at least once in a period
+        - {name: "Exposure Concentration", kind: metric}  # how unevenly impressions spread over items, or creators
+        - {name: "Creator Retention", kind: metric}
+        - {name: "Retention Rate", kind: metric}
+
+    - problem: Matching and Dispatch
+      entries:
+        - {name: "Acceptance Rate", kind: metric}
+        - {name: "Time to Match", kind: metric}
+        - {name: "Fulfillment Rate", kind: metric}
+        - {name: "Cancellation Rate", kind: metric}
+        - {name: "Pickup ETA Error", abbr: "ETA Error", kind: metric}  # proxy: MAE
+        - {name: "Deadhead Miles", kind: metric}  # driven without a passenger, or a parcel
+        - {name: "Driver Utilization", kind: metric}  # the online time spent on a trip
+        - {name: "Pooling Rate", kind: metric}
+
+    - problem: Dynamic Pricing
+      entries:
+        - {name: "Gross Merchandise Value", abbr: "GMV", kind: metric}
+        - {name: "Sell-Through Rate", kind: metric}
+        - {name: "Gross Margin", kind: metric}
+        - {name: "Price Realization", kind: metric}  # the achieved price over the list price
+        - {name: "Markdown Rate", kind: metric}
+        - {name: "Take Rate", kind: metric}
+        - {name: "Revenue per Available Room", abbr: "RevPAR", kind: metric}
+
+- area: Customers and Growth
+  problems:
+    - problem: Churn and Retention
+      entries:
+        - {name: "Churn Rate", kind: metric}  # proxy: PR-AUC, or Recall@k at the size of the retention budget
+        - {name: "Retention Rate", kind: metric}
+        - {name: "Reactivation Rate", kind: metric}
+        - {name: "Save Rate", kind: metric}  # the predicted churners who stay
+        - {name: "Cost per Saved Customer", kind: metric}
+        - {name: "Net Revenue Retention", abbr: "NRR", kind: metric}
+        - {name: "Gross Revenue Retention", abbr: "GRR", kind: metric}
+        - {name: "Involuntary Churn Rate", kind: metric}  # failed payments, not a decision to leave
+        - {name: "Payment Recovery Rate", kind: metric}  # failed payments collected by retrying
+
+    - problem: Customer Lifetime Value
+      entries:
+        - {name: "Customer Lifetime Value", abbr: "CLV", kind: metric}  # proxy: Spearman's ρ, top-decile lift
+        - {name: "Average Revenue per User", abbr: "ARPU", kind: metric}
+        - {name: "Lifetime Value to Acquisition Cost Ratio", abbr: "LTV:CAC", kind: metric}
+        - {name: "Payback Period", kind: metric}  # the months of gross profit that recover the acquisition cost
+        - {name: "Average Order Value", abbr: "AOV", kind: metric}
+        - {name: "Purchase Frequency", kind: metric}
+        - {name: "Repeat Purchase Rate", kind: metric}
+
+    - problem: Acquisition and Activation
+      entries:
+        - {name: "Customer Acquisition Cost", abbr: "CAC", kind: metric}
+        - {name: "Activation Rate", kind: metric}  # new users who reach the first-value action
+        - {name: "Time to First Value", abbr: "TTFV", kind: metric}
+        - {name: "Funnel Conversion Rate", kind: metric}  # step by step
+        - {name: "Install-to-Register Rate", kind: metric}
+        - {name: "Viral Coefficient", abbr: "K", kind: metric}
+
+    - problem: Sales Forecasting and Lead Scoring
+      entries:
+        - {name: "Lead Conversion Rate", kind: metric}
+        - {name: "Deal Win Rate", kind: metric}
+        - {name: "Sales Cycle Length", kind: metric}
+        - {name: "Pipeline Coverage", kind: metric}
+        - {name: "Sales Forecast Accuracy", kind: metric}  # proxy: WAPE
+        - {name: "Quota Attainment", kind: metric}
+
+    - problem: Engagement
+      entries:
+        - {name: "Daily Active Users", abbr: "DAU", kind: metric}
+        - {name: "Monthly Active Users", abbr: "MAU", kind: metric}
+        - {name: "Stickiness", kind: metric}  # DAU over MAU
+        - {name: "Session Frequency", kind: metric}
+        - {name: "Session Length", kind: metric}
+        - {name: "Bounce Rate", kind: metric}
+
+- area: Finance, Risk and Security
+  problems:
+    - problem: Credit Scoring
+      entries:
+        - {name: "Probability of Default", abbr: "PD", kind: metric}  # proxy: CE; calibration matters, the estimate feeds the expected loss
+        - {name: "Loss Given Default", abbr: "LGD", kind: metric}
+        - {name: "Exposure at Default", abbr: "EAD", kind: metric}
+        - {name: "Expected Loss", abbr: "EL", kind: metric}  # probability times loss given default times exposure
+        - {name: "Unexpected Loss", abbr: "UL", kind: metric}
+        - {name: "Model Gini", abbr: "Gini", kind: metric}  # twice the ROC-AUC minus one
+        - {name: "Kolmogorov-Smirnov Statistic", abbr: "KS", kind: metric}
+        - {name: "Approval Rate", kind: metric}
+        - {name: "Vintage Bad Rate", kind: metric}  # defaults by month of origination, as the loans season
+        - {name: "Swap-Set Bad Rate", kind: metric}  # applicants a new score approves and the old one declines, and the reverse
+        - {name: "Net Charge-Off Rate", abbr: "NCO", kind: metric}
+        - {name: "Risk-Adjusted Return on Capital", abbr: "RAROC", kind: metric}
+        - {name: "Risk-Weighted Assets", abbr: "RWA", kind: metric}
+
+    - problem: Fraud Detection
+      entries:
+        - {name: "Fraud Loss Rate", kind: metric}  # basis points of the transaction volume
+        - {name: "Fraud Catch Rate", kind: metric}  # proxy: Recall at the review capacity
+        - {name: "False Decline Rate", kind: metric}  # proxy: FPR
+        - {name: "Manual Review Rate", kind: metric}
+        - {name: "Alert Precision", kind: metric}  # proxy: Precision@k
+        - {name: "Cost per Review", kind: metric}
+        - {name: "Chargeback Rate", kind: metric}
+        - {name: "Account Takeover Rate", abbr: "ATO", kind: metric}
+        - {name: "Step-Up Rate", kind: metric}  # transactions sent to a stronger authentication
+        - {name: "Total Cost of Fraud", kind: metric}  # losses, review cost and friction together
+
+    - problem: Insurance Underwriting and Claims
+      entries:
+        - {name: "Loss Ratio", kind: metric}
+        - {name: "Combined Ratio", kind: metric}
+        - {name: "Loss Adjustment Expense Ratio", abbr: "LAE Ratio", kind: metric}
+        - {name: "Claim Frequency", kind: metric}
+        - {name: "Claim Severity", kind: metric}
+        - {name: "Quote-to-Bind Rate", kind: metric}
+        - {name: "Policy Retention Ratio", kind: metric}
+        - {name: "Straight-Through Processing Rate", abbr: "STP", kind: metric}
+        - {name: "Claim Leakage", kind: metric}  # paid over what the claim should have cost
+        - {name: "Fraud Referral Precision", kind: metric}
+
+    - problem: Portfolio and Trading
+      entries:
+        - {name: "Sharpe Ratio", kind: both}  # maximized directly by end-to-end portfolio models
+        - {name: "Maximum Drawdown", abbr: "MDD", kind: metric}
+        - {name: "Calmar Ratio", kind: metric}
+        - {name: "Profit Factor", kind: metric}
+        - {name: "Trade Win Rate", kind: metric}
+        - {name: "Turnover", kind: metric}
+        - {name: "Implementation Shortfall", kind: metric}
+        - {name: "Information Ratio", abbr: "IR", kind: metric}
+        - {name: "Jensen's Alpha", abbr: "Alpha", kind: metric}
+        - {name: "Value at Risk", abbr: "VaR", kind: metric}
+        - {name: "Expected Shortfall", abbr: "CVaR", kind: metric}
+
+    - problem: Debt Collections
+      entries:
+        - {name: "Roll Rate", kind: metric}  # accounts that move into a later delinquency bucket
+        - {name: "Cure Rate", kind: metric}
+        - {name: "Recovery Rate", kind: metric}
+        - {name: "Right-Party Contact Rate", abbr: "RPC", kind: metric}
+        - {name: "Promise-to-Pay Keep Rate", kind: metric}
+        - {name: "Cost per Dollar Collected", kind: metric}
+
+    - problem: Financial Crime Compliance
+      entries:
+        - {name: "True Alert Rate", kind: metric}  # proxy: Precision at the alert capacity
+        - {name: "Suspicious Activity Report Conversion Rate", abbr: "SAR Conversion", kind: metric}
+        - {name: "Investigator Throughput", kind: metric}  # alerts closed per investigator per day
+        - {name: "Cost per Alert", kind: metric}
+        - {name: "Alert Backlog Age", kind: metric}
+
+    - problem: Cybersecurity
+      entries:
+        - {name: "Mean Time to Detect", abbr: "MTTD", kind: metric}
+        - {name: "Mean Time to Respond", abbr: "MTTR", kind: metric}  # the same abbr as Mean Time to Repair
+        - {name: "Dwell Time", kind: metric}  # the attacker's days inside before detection
+        - {name: "Alert Precision", kind: metric}  # proxy: Precision at the analysts' capacity
+        - {name: "Cost per Alert", kind: metric}
+        - {name: "Phishing Click Rate", kind: metric}
+        - {name: "Security Incident Count", kind: metric}
+
+- area: Operations and Supply Chain
+  problems:
+    - problem: Demand Forecasting
+      entries:
+        - {name: "Stockout Rate", kind: metric}  # proxy: WAPE; CRPS for the quantiles stocked against
+        - {name: "Fill Rate", kind: metric}
+        - {name: "Cycle Service Level", kind: metric}  # replenishment cycles that end without a stockout
+        - {name: "On-Time In-Full", abbr: "OTIF", kind: metric}
+        - {name: "Lost Sales", kind: metric}
+        - {name: "Inventory Turnover", kind: metric}
+        - {name: "Days of Inventory", kind: metric}
+        - {name: "Waste and Markdown Rate", kind: metric}
+        - {name: "Inventory Holding Cost", kind: metric}
+        - {name: "Forecast Value Added", abbr: "FVA", kind: metric}  # error removed against a naive forecast
+        - {name: "Cumulative Forecast Error", abbr: "CFE", kind: metric}  # the bias of the forecast over time
+        - {name: "Bullwhip Ratio", kind: metric}  # the variance of orders over the variance of demand
+
+    - problem: Predictive Maintenance
+      entries:
+        - {name: "Mean Time Between Failures", abbr: "MTBF", kind: metric}
+        - {name: "Mean Time to Repair", abbr: "MTTR", kind: metric}
+        - {name: "Unplanned Downtime", kind: metric}
+        - {name: "False Alarm Rate", kind: metric}  # proxy: Precision at the crew's capacity
+        - {name: "Missed Failure Rate", kind: metric}
+        - {name: "Maintenance Cost per Operating Hour", kind: metric}
+        - {name: "Planned Maintenance Percentage", abbr: "PMP", kind: metric}
+        - {name: "Overall Equipment Effectiveness", abbr: "OEE", kind: metric}
+        - {name: "Availability", kind: metric}
+
+    - problem: Visual Quality Inspection
+      entries:
+        - {name: "Defect Escape Rate", abbr: "DER", kind: metric}  # proxy: Recall at a fixed false reject rate
+        - {name: "False Reject Rate", kind: metric}  # also called overkill
+        - {name: "Customer Complaints per Million", abbr: "PPM", kind: metric}
+        - {name: "First Pass Yield", abbr: "FPY", kind: metric}
+        - {name: "Scrap Rate", kind: metric}
+        - {name: "Rework Cost per Unit", kind: metric}
+        - {name: "Inspection Cost per Unit", kind: metric}
+        - {name: "Line Stoppage Rate", kind: metric}
+
+    - problem: Logistics and Delivery
+      entries:
+        - {name: "On-Time Delivery Rate", abbr: "OTD", kind: metric}
+        - {name: "Delivery ETA Error", kind: metric}  # proxy: MAE
+        - {name: "First-Attempt Delivery Rate", kind: metric}
+        - {name: "Failed Delivery Rate", kind: metric}
+        - {name: "Cost per Delivery", kind: metric}
+        - {name: "Empty Miles", kind: metric}
+        - {name: "Load Factor", kind: metric}
+
+    - problem: Warehouse Operations
+      entries:
+        - {name: "Units per Labor Hour", abbr: "UPLH", kind: metric}
+        - {name: "Pick Accuracy", kind: metric}
+        - {name: "Order Cycle Time", kind: metric}
+        - {name: "Dock-to-Stock Time", kind: metric}
+        - {name: "Cost per Order Shipped", kind: metric}
+        - {name: "Inventory Record Accuracy", abbr: "IRA", kind: metric}
+
+    - problem: Workforce and Staffing
+      entries:
+        - {name: "Service Level", kind: metric}  # contacts answered within the target time
+        - {name: "Average Speed of Answer", abbr: "ASA", kind: metric}
+        - {name: "Abandonment Rate", kind: metric}
+        - {name: "Occupancy Rate", kind: metric}
+        - {name: "Schedule Adherence", kind: metric}
+        - {name: "Shift Fill Rate", kind: metric}
+        - {name: "Overtime Share", kind: metric}
+        - {name: "Staffing Mismatch Hours", kind: metric}  # over- and understaffed hours
+        - {name: "Employee Attrition Rate", kind: metric}
+        - {name: "Time to Hire", kind: metric}
+        - {name: "Offer Acceptance Rate", kind: metric}
+
+    - problem: Energy and Weather Forecasting
+      entries:
+        - {name: "Imbalance Cost", kind: metric}  # proxy: CRPS
+        - {name: "Relative Economic Value", kind: metric}  # the saving of the forecast over climatology, in the cost-loss model
+        - {name: "Curtailment Rate", kind: metric}
+        - {name: "Reserve Procurement Cost", kind: metric}
+        - {name: "System Average Interruption Duration Index", abbr: "SAIDI", kind: metric}
+        - {name: "System Average Interruption Frequency Index", abbr: "SAIFI", kind: metric}
+
+    - problem: In-Store Retail Analytics
+      entries:
+        - {name: "Shrink Rate", kind: metric}
+        - {name: "On-Shelf Availability", abbr: "OSA", kind: metric}
+        - {name: "Checkout Wait Time", kind: metric}
+        - {name: "Queue Abandonment Rate", kind: metric}
+        - {name: "Shopper Conversion Rate", kind: metric}
+        - {name: "Dwell Time", kind: metric}
+        - {name: "Planogram Compliance Rate", kind: metric}
+
+- area: Service and Automation
+  problems:
+    - problem: Customer Support
+      entries:
+        - {name: "Containment Rate", kind: metric}  # conversations resolved without an agent; also called deflection
+        - {name: "Transfer Rate", kind: metric}
+        - {name: "First Contact Resolution", abbr: "FCR", kind: metric}
+        - {name: "Average Handle Time", abbr: "AHT", kind: metric}
+        - {name: "Cost per Contact", kind: metric}
+        - {name: "Time to Resolution", abbr: "TTR", kind: metric}
+        - {name: "Repeat Contact Rate", abbr: "RCR", kind: metric}
+        - {name: "Escalation Rate", kind: metric}
+        - {name: "Customer Satisfaction Score", abbr: "CSAT", kind: metric}
+        - {name: "Customer Effort Score", abbr: "CES", kind: metric}
+
+    - problem: Conversational Assistants
+      entries:
+        - {name: "Task Success Rate", kind: metric}  # proxy: Pass@k, or Exact Match on verifiable tasks
+        - {name: "Full Autonomy Rate", kind: metric}  # tasks completed without a human step
+        - {name: "Human Intervention Rate", kind: metric}
+        - {name: "Escalation Rate", kind: metric}
+        - {name: "Cost per Resolved Task", kind: metric}
+        - {name: "Time Saved per Task", kind: metric}
+        - {name: "Unsupported Answer Rate", kind: metric}  # claims with no source behind them
+        - {name: "Thumbs-Up Rate", kind: metric}  # proxy: Win Rate against the previous version
+        - {name: "Feature Adoption Rate", kind: metric}
+        - {name: "Week-4 Retention", kind: metric}
+        - {name: "Safety Incident Rate", kind: metric}
+
+    - problem: Code Assistants
+      entries:
+        - {name: "Acceptance Rate", kind: metric}  # shown suggestions that are taken
+        - {name: "Code Retention Rate", kind: metric}  # accepted code still there weeks later
+        - {name: "Pull Request Cycle Time", kind: metric}
+        - {name: "Change Failure Rate", abbr: "CFR", kind: metric}
+        - {name: "Pull Requests per Engineer", kind: metric}
+        - {name: "Developer Satisfaction", kind: metric}
+        - {name: "Cost per Active Developer", kind: metric}
+
+    - problem: Answer Engines
+      entries:
+        - {name: "Session Success Rate", kind: metric}  # users who stop there, satisfied
+        - {name: "Thumbs-Up Rate", kind: metric}  # proxy: Win Rate, judged by a stronger model
+        - {name: "Answer Coverage Rate", kind: metric}  # queries answered rather than declined
+        - {name: "Citation Click-Through Rate", kind: metric}
+        - {name: "Unsupported Answer Rate", kind: metric}
+        - {name: "Queries per User", kind: metric}
+        - {name: "Retention Rate", kind: metric}
+
+    - problem: AI Features in Software Products
+      entries:
+        - {name: "Feature Adoption Rate", kind: metric}
+        - {name: "Seat Utilization Rate", kind: metric}  # licensed seats in use
+        - {name: "Attach Rate", kind: metric}  # accounts that buy the AI add-on
+        - {name: "Add-on Renewal Rate", kind: metric}
+        - {name: "Expansion Revenue", kind: metric}
+
+    - problem: Document Automation
+      entries:
+        - {name: "Straight-Through Processing Rate", abbr: "STP", kind: metric}  # documents that need no human touch
+        - {name: "Field-Level Accuracy", kind: metric}  # proxy: CER
+        - {name: "Exception Rate", kind: metric}
+        - {name: "Cost per Document", kind: metric}
+        - {name: "Turnaround Time", abbr: "TAT", kind: metric}
+        - {name: "Review Throughput", kind: metric}  # documents per reviewer hour
+
+    - problem: Translation and Localization
+      entries:
+        - {name: "Cost per Thousand Words", kind: metric}
+        - {name: "Post-Editing Effort", kind: metric}  # proxy: TER
+        - {name: "Raw Machine Translation Acceptance Rate", kind: metric}  # segments published unedited
+        - {name: "Translator Throughput", kind: metric}  # words per hour
+        - {name: "Turnaround Time", abbr: "TAT", kind: metric}
+        - {name: "Release Lead Time", kind: metric}
+
+- area: Content and Media
+  problems:
+    - problem: Content Moderation
+      entries:
+        - {name: "Prevalence", kind: metric}  # content views that violate a policy
+        - {name: "Proactive Detection Rate", kind: metric}  # violating content found before anyone reports it
+        - {name: "Enforcement Precision", kind: metric}  # proxy: Precision at the reviewers' capacity
+        - {name: "Appeals Overturn Rate", kind: metric}
+        - {name: "Time to Removal", kind: metric}
+        - {name: "Recidivism Rate", kind: metric}  # policy-breaking again within a window
+        - {name: "Report Backlog Age", kind: metric}
+        - {name: "Cost per Thousand Items Reviewed", kind: metric}
+
+    - problem: Generative Content Tools
+      entries:
+        - {name: "Time to First Draft", kind: metric}
+        - {name: "Generations per User", kind: metric}
+        - {name: "Asset Acceptance Rate", kind: metric}
+        - {name: "Cost per Asset", kind: metric}
+        - {name: "Brand Compliance Rate", kind: metric}
+        - {name: "Feature Adoption Rate", kind: metric}
+
+    - problem: Streaming and Publishing
+      entries:
+        - {name: "Watch Time per User", kind: metric}
+        - {name: "Completion Rate", kind: metric}
+        - {name: "Skip Rate", kind: metric}
+        - {name: "Rebuffering Ratio", kind: metric}
+        - {name: "Content Discovery Rate", kind: metric}  # plays that come from recommendations
+        - {name: "Recirculation Rate", kind: metric}  # readers who go on to another article
+        - {name: "Scroll Depth", kind: metric}
+        - {name: "Subscription Conversion Rate", kind: metric}
+        - {name: "Churn Rate", kind: metric}
+
+    - problem: Games
+      entries:
+        - {name: "Day-N Retention", abbr: "D1/D7/D30", kind: metric}
+        - {name: "Average Revenue per Daily Active User", abbr: "ARPDAU", kind: metric}
+        - {name: "Average Revenue per Paying User", abbr: "ARPPU", kind: metric}
+        - {name: "Conversion to Payer", kind: metric}
+        - {name: "Session Length", kind: metric}
+        - {name: "Rage-Quit Rate", kind: metric}
+        - {name: "Customer Lifetime Value", abbr: "LTV", kind: metric}
+
+- area: Healthcare, Science and the Physical World
+  problems:
+    - problem: Patient Flow and Scheduling
+      entries:
+        - {name: "No-Show Rate", kind: metric}
+        - {name: "Length of Stay", abbr: "LOS", kind: metric}
+        - {name: "30-Day Readmission Rate", kind: metric}
+        - {name: "Emergency Department Boarding Time", kind: metric}
+        - {name: "Bed Occupancy Rate", kind: metric}
+        - {name: "Discharge Before Noon Rate", kind: metric}
+        - {name: "Cost per Patient Day", kind: metric}
+
+    - problem: Medical Imaging
+      entries:
+        - {name: "Report Turnaround Time", abbr: "TAT", kind: metric}
+        - {name: "Report Backlog Age", kind: metric}
+        - {name: "Studies per Radiologist Hour", kind: metric}
+        - {name: "Report Addendum Rate", kind: metric}  # reports changed after release
+        - {name: "Follow-Up Recommendation Rate", kind: metric}
+        - {name: "Cost per Study", kind: metric}
+
+    - problem: Clinical Documentation and Revenue Cycle
+      entries:
+        - {name: "Documentation Time per Note", kind: metric}
+        - {name: "Patient-Facing Time", kind: metric}  # the share of the visit spent with the patient
+        - {name: "Clinician Satisfaction", kind: metric}
+        - {name: "Claim Denial Rate", kind: metric}
+        - {name: "Clean Claim Rate", kind: metric}
+        - {name: "Charge Capture Rate", kind: metric}
+        - {name: "Days in Accounts Receivable", abbr: "A/R Days", kind: metric}
+        - {name: "Cost to Collect", kind: metric}
+
+    - problem: Drug Discovery
+      entries:
+        - {name: "Wet-Lab Validation Rate", kind: metric}  # predicted hits that confirm in the assay
+        - {name: "Cost per Validated Hit", kind: metric}
+        - {name: "Synthesis Success Rate", kind: metric}
+        - {name: "Candidate Diversity", kind: metric}
+        - {name: "Time to Candidate", abbr: "TTC", kind: metric}
+        - {name: "Phase Success Rate", kind: metric}
+
+    - problem: Autonomous Driving
+      entries:
+        - {name: "Miles per Intervention", abbr: "MPI", kind: metric}
+        - {name: "Disengagement Rate", kind: metric}
+        - {name: "Collision Rate per Million Miles", kind: metric}
+        - {name: "Remote Assistance Rate", kind: metric}  # events per thousand miles
+        - {name: "Trip Completion Rate", kind: metric}
+        - {name: "Fleet Uptime", kind: metric}
+        - {name: "Cost per Mile", kind: metric}
+
+    - problem: Warehouse Robotics
+      entries:
+        - {name: "Pick Success Rate", kind: metric}
+        - {name: "Picks per Hour", kind: metric}
+        - {name: "Mean Picks Between Failures", abbr: "MPBF", kind: metric}
+        - {name: "Mean Time to Repair", abbr: "MTTR", kind: metric}
+        - {name: "Availability", kind: metric}
+        - {name: "Damage Rate", kind: metric}
+        - {name: "Cost per Pick", kind: metric}
+        - {name: "Onboarding Time per New Item", kind: metric}
+
+    - problem: Agriculture
+      entries:
+        - {name: "Yield per Hectare", kind: metric}
+        - {name: "Input Cost per Hectare", kind: metric}  # seed, chemicals, water
+        - {name: "Crop Loss Rate", kind: metric}
+        - {name: "Harvest Labor Hours per Hectare", kind: metric}
+        - {name: "Top-Grade Share", kind: metric}  # the harvest that reaches the top grade
+
+- area: Cross-Cutting Metrics
+  problems:
+    - problem: Model Economics
+      entries:
+        - {name: "Cost per Inference", kind: metric}  # per million predictions, or per million tokens
+        - {name: "Inference Cost per User", kind: metric}
+        - {name: "Training Cost per Model", kind: metric}
+        - {name: "Cost per Label", kind: metric}
+        - {name: "Gross Margin of the Feature", kind: metric}  # revenue left after serving cost
+        - {name: "Total Cost of Ownership", abbr: "TCO", kind: metric}
+        - {name: "Model Return on Investment", abbr: "Model ROI", kind: metric}
+        - {name: "Payback Period", kind: metric}
+        - {name: "Time to Production", kind: metric}
+        - {name: "Experiment Throughput", kind: metric}  # experiments per team per week
+        - {name: "Energy per Inference", kind: metric}
+        - {name: "Carbon per Training Run", kind: metric}
+
+    - problem: Serving Performance
+      entries:
+        - {name: "Latency Percentiles", abbr: "p50/p95/p99", kind: metric}
+        - {name: "Time to First Token", abbr: "TTFT", kind: metric}
+        - {name: "Inter-Token Latency", abbr: "ITL", kind: metric}
+        - {name: "Throughput", kind: metric}  # requests, or tokens, per second
+        - {name: "Goodput", kind: metric}  # throughput that still meets the latency target
+        - {name: "Availability", kind: metric}
+        - {name: "Error Rate", kind: metric}
+        - {name: "Timeout Rate", kind: metric}
+        - {name: "Fallback Rate", kind: metric}  # requests sent to a simpler model, or a rule
+        - {name: "Cold-Start Time", kind: metric}
+        - {name: "Memory Footprint", kind: metric}
+        - {name: "GPU Utilization", kind: metric}
+        - {name: "Cache Hit Rate", kind: metric}
+
+    - problem: Human-in-the-Loop Review
+      entries:
+        - {name: "Automation Rate", kind: metric}
+        - {name: "Human Review Rate", kind: metric}
+        - {name: "Override Rate", kind: metric}  # reviewer decisions that reverse the model
+        - {name: "Human-Model Agreement Rate", kind: metric}
+        - {name: "Items Reviewed per Hour", kind: metric}
+        - {name: "Cost per Reviewed Item", kind: metric}
+        - {name: "Review Queue Time", kind: metric}
+
+    - problem: Fairness and Compliance
+      entries:
+        - {name: "Demographic Parity Difference", kind: metric}
+        - {name: "Disparate Impact Ratio", kind: metric}  # the four-fifths rule
+        - {name: "Equal Opportunity Difference", kind: metric}
+        - {name: "Equalized Odds Difference", kind: metric}
+        - {name: "Predictive Parity Gap", kind: metric}  # the precision gap between groups
+        - {name: "Calibration by Group", kind: metric}
+        - {name: "Adverse Action Reason Coverage", kind: metric}  # declined applicants with a valid reason code
+        - {name: "Model Audit Findings", kind: metric}
+        - {name: "Model Incident Count", kind: metric}
+
+    - problem: Trust and Satisfaction
+      entries:
+        - {name: "Net Promoter Score", abbr: "NPS", kind: metric}
+        - {name: "Customer Satisfaction Score", abbr: "CSAT", kind: metric}
+        - {name: "Customer Effort Score", abbr: "CES", kind: metric}
+        - {name: "App Store Rating", kind: metric}
+        - {name: "Complaint Rate", kind: metric}
+        - {name: "Return and Refund Rate", kind: metric}
+        - {name: "Thumbs-Up Rate", kind: metric}

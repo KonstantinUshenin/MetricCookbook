@@ -37,15 +37,13 @@ website:
         href: index.qmd
       - text: Part I
         href: pages/part-i/index.qmd
+  # The sidebar is made from the folder `pages/part-i/`: every page in it, each
+  # sub-folder a section titled and linked from its index.qmd, in alphabetical
+  # order. Nothing is listed by hand, so a page added to the folder is in the
+  # navigation at once. A sidebar with an id goes to the pages in it only; the
+  # home page asks for it in its front matter.
   sidebar:
     - id: part-i
       title: "Part I"
       style: floating
-      contents:
-        - section: "Part I"
-          href: pages/part-i/index.qmd
-          contents:
-            - section: "Binary Classification"
-              href: pages/part-i/binary-classification/index.qmd
-              contents:
-                - pages/part-i/binary-classification/binary-cross-entropy.qmd
+      contents: "./pages/part-i"

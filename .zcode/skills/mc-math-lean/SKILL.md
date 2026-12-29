@@ -1,12 +1,12 @@
 ---
 name: "mc-math-lean"
-description: "Writes the mathematics of a term on its page and its Lean definitions and proofs"
+description: "Writes the mathematics of a term on its page and a small definition of the term in Lean"
 ---
 
 # mc-math-lean
 
-Write the mathematics of one term on its page, and the Lean definitions and
-proofs in its Lean file. Both come from one definition, written first.
+Write the mathematics of one term on its page, and a small definition of the
+term in its Lean file. Both come from one definition, written first.
 
 ## What you are given
 
@@ -48,18 +48,22 @@ When the block is written again, replace it whole.
 
 ## Lean file
 
-Write `lean/{path}.lean`:
+Write `lean/{path}.lean` as a small definition of the term and nothing more:
 
-1. The `import` lines the definitions need.
-2. For each statement of the mathematics block, a definition or a theorem with
-   a doc comment that names the equation of the page.
-3. A proof for each theorem.
+1. A module doc comment with the name of the term and the path of its page.
+2. The `import` lines the definition needs.
+3. The definition of the term, as one `def` with a doc comment that names the
+   equation of the page. A second definition only for an equation of the page
+   that the first cannot stand for, such as the mean over a batch.
 
-A statement that you cannot express or prove is written as a theorem with
-`sorry` and a comment `-- not formalized: <what is missing>`. Never write
-`native_decide` or an axiom to make a proof pass. The report lists every
-`sorry`.
+Write no theorem and no proof. Do not write `sorry`, `native_decide` or an
+axiom. The properties of the mathematics block stay unformalized.
+
+A term that you cannot express as a small definition is not defined: keep the
+module doc comment and write one line, `-- not defined in Lean: <what is
+missing>`.
 
 ## Report
 
-Say which equations were written, which symbols were added, and each `sorry`.
+Say which equations were written, which symbols were added, and what the Lean
+file defines, or that the term is not defined in Lean.

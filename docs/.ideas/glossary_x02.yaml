@@ -1,0 +1,326 @@
+# Glossary of the handbook, part x02: the technical and performance metrics, what a model costs as software and on hardware.
+#
+# The third of the set. glossary_x00.yaml lists the losses and metrics a model is trained and judged on, and
+# glossary_x01.yaml the business metrics a deployed model is expected to change. This one lists how fast, how large,
+# how hungry and how reliable a model is, at whatever quality it reaches. A problem is one side of that question;
+# its entries are the metrics that side is judged by.
+#
+# Fields of an entry:
+#   name  full name, as it will appear as the page title
+#   abbr  short name used in the book; omitted when the entry has none
+#   kind  loss   = a performance quantity that is differentiated directly; there are few
+#         metric = an evaluation measure
+#         both   = commonly used as a loss and reported as a metric
+#
+# `kind` keeps the three values of x00, so that the three files share one schema.
+#
+# A trailing comment states the definition in one line, where the name alone leaves room for doubt.
+# A performance number says nothing without its measurement point, its percentile, its batch size and its device;
+# the page of each entry states them.
+#
+# By this division, Serving Performance and the cost and energy entries of Model Economics in x01 belong here.
+# They are repeated, not moved.
+#
+# Losses are listed before metrics. An entry that belongs to several problems is repeated under each of them.
+
+- area: Model Complexity
+  problems:
+    - problem: Size and Memory
+      entries:
+        - {name: "Parameter Count", abbr: "Params", kind: metric}  # all weights; trainable ones are counted apart
+        - {name: "Active Parameter Count", kind: metric}  # mixture-of-experts: the parameters one token uses
+        - {name: "Model Size", kind: metric}  # parameter count times bytes per parameter
+        - {name: "Bits per Parameter", kind: metric}
+        - {name: "Weight Memory", kind: metric}
+        - {name: "Activation Memory", kind: metric}  # the intermediates of one forward pass
+        - {name: "KV Cache Size per Token", kind: metric}  # the bytes one token adds to the cache, for a stated model
+        - {name: "Gradient Memory", kind: metric}
+        - {name: "Optimizer State Memory", kind: metric}  # two moments per weight for Adam
+        - {name: "Peak Training Memory", kind: metric}
+        - {name: "Checkpoint Size", kind: metric}
+        - {name: "Flash Footprint", kind: metric}  # on a device: the stored weights and code
+        - {name: "RAM Footprint", kind: metric}  # on a device: weights, activations and scratch
+
+    - problem: Compute Cost
+      entries:
+        - {name: "Floating-Point Operations", abbr: "FLOPs", kind: metric}  # one forward pass, in giga or tera
+        - {name: "Multiply-Accumulate Operations", abbr: "MACs", kind: metric}  # one MAC counts as two FLOPs
+        - {name: "FLOPs per Token", kind: metric}  # about twice the active parameter count, forward only
+        - {name: "Training FLOPs", kind: metric}  # about six times parameters times tokens seen
+        - {name: "Arithmetic Intensity", kind: metric}  # FLOPs per byte moved; decides compute-bound or memory-bound
+        - {name: "Memory Traffic", kind: metric}  # bytes moved per inference
+        - {name: "Average Inference Depth", kind: metric}  # layers executed per input, for models that exit early
+
+- area: Training Performance
+  problems:
+    - problem: Speed and Utilization
+      entries:
+        - {name: "Step Time", kind: metric}  # wall-clock per optimizer step
+        - {name: "Samples per Second", abbr: "samples/s", kind: metric}
+        - {name: "Tokens per Second per Device", kind: metric}  # training throughput of a language model, per GPU
+        - {name: "Data Loading Throughput", kind: metric}  # what the input pipeline delivers
+        - {name: "Data Starvation Time", kind: metric}  # the share of a step the device waits for input
+        - {name: "Model FLOPs Utilization", abbr: "MFU", kind: metric}  # achieved FLOPs per second over the device peak, counted from what the algorithm needs
+        - {name: "Hardware FLOPs Utilization", abbr: "HFU", kind: metric}  # the same, counting what the hardware ran, recomputation included
+        - {name: "GPU Utilization", kind: metric}  # share of time a kernel is running; blind to how busy the cores are
+        - {name: "Communication Overhead Ratio", kind: metric}  # time exchanging gradients, over step time
+        - {name: "Pipeline Bubble Fraction", kind: metric}  # idle time of the pipeline stages, over step time
+        - {name: "Checkpointing Overhead", kind: metric}  # step time spent writing checkpoints
+
+    - problem: Convergence
+      entries:
+        - {name: "Time to Target Quality", kind: metric}  # wall-clock to a fixed score; MLPerf calls it time to train
+        - {name: "Steps to Convergence", kind: metric}
+        - {name: "Area Under the Learning Curve", abbr: "ALC", kind: metric}
+        - {name: "Sample Efficiency", kind: metric}
+        - {name: "Critical Batch Size", kind: metric}  # beyond it, each extra example per step buys less
+        - {name: "FLOPs to Target Quality", kind: metric}
+
+    - problem: Stability
+      entries:
+        - {name: "Gradient Norm", kind: metric}  # the global L2 norm; tracked for spikes
+        - {name: "Gradient Noise Scale", abbr: "GNS", kind: metric}  # gradient variance over the squared gradient norm; it sets the critical batch size
+        - {name: "Update-to-Parameter Ratio", kind: metric}  # norm of the update over the norm of the weights
+        - {name: "Loss Spike Rate", kind: metric}  # spikes per thousand steps
+
+    - problem: Scaling Behavior
+      entries:
+        - {name: "Training FLOPs", kind: metric}
+        - {name: "Tokens per Parameter", kind: metric}  # tokens seen per parameter of the run; twenty in the Chinchilla fit
+        - {name: "Scaling Law Exponent", kind: metric}  # the loss falls as a power of compute; this is the power
+        - {name: "Irreducible Loss", kind: metric}  # the floor a scaling law tends to
+
+    - problem: Parallel Scaling
+      entries:
+        - {name: "Expert Load Balancing Loss", kind: loss}  # mixture-of-experts: penalizes uneven routing
+        - {name: "Expert Load Imbalance", kind: metric}  # the busiest expert's load over the average
+        - {name: "Speedup", kind: metric}  # time on one device over time on N
+        - {name: "Parallel Efficiency", kind: metric}  # speedup over N
+        - {name: "Karp-Flatt Metric", kind: metric}  # the serial fraction implied by a measured speedup
+        - {name: "Communication Overhead Ratio", kind: metric}
+        - {name: "Pipeline Bubble Fraction", kind: metric}
+
+- area: Inference Latency
+  problems:
+    - problem: Single-Request Latency
+      entries:
+        - {name: "Latency Percentiles", abbr: "p50/p95/p99", kind: metric}
+        - {name: "Tail Latency", kind: metric}  # the slowest share of requests; p99 or beyond
+        - {name: "Latency Jitter", kind: metric}  # the spread of latencies around the median
+        - {name: "End-to-End Latency", abbr: "E2E", kind: metric}  # from the request arriving to the response leaving
+        - {name: "Per-Stage Latency", kind: metric}  # preprocessing, inference and postprocessing, timed apart
+        - {name: "Queue Wait Time", kind: metric}
+        - {name: "Time to First Byte", abbr: "TTFB", kind: metric}
+        - {name: "Deadline Miss Rate", kind: metric}  # real-time: inferences that arrive after their deadline
+        - {name: "Worst-Case Execution Time", abbr: "WCET", kind: metric}  # the bound a safety case needs
+        - {name: "Single-Stream Latency", kind: metric}  # MLPerf: one request at a time, the 90th percentile
+        - {name: "Multi-Stream Latency", kind: metric}  # MLPerf: a fixed number of streams at a fixed rate, the 99th percentile
+
+    - problem: Text Generation
+      entries:
+        - {name: "Time to First Token", abbr: "TTFT", kind: metric}  # request arrival to the first token: queueing plus prefill
+        - {name: "Prefill Latency", kind: metric}  # the prompt-processing share of Time to First Token
+        - {name: "Time per Output Token", abbr: "TPOT", kind: metric}  # mean time between tokens after the first
+        - {name: "Inter-Token Latency", abbr: "ITL", kind: metric}  # per step; the tail is what a stream shows
+        - {name: "Tokens per Second per Request", kind: metric}  # the reciprocal of Inter-Token Latency
+        - {name: "End-to-End Latency", abbr: "E2E", kind: metric}  # first token, plus output length times Time per Output Token
+        - {name: "Maximum Sequence Length", kind: metric}  # the longest prompt plus output the model was built for
+        - {name: "Effective Context Length", kind: metric}  # the length up to which quality holds; often shorter than the maximum
+
+    - problem: Start-Up and Compilation
+      entries:
+        - {name: "Cold Start Time", kind: metric}  # from process start to the first request served
+        - {name: "Model Load Time", kind: metric}
+        - {name: "Warm-Up Time", kind: metric}  # the first requests, before steady state
+        - {name: "Compilation Time", kind: metric}  # a graph compiler, or torch.compile, before the first inference
+        - {name: "Time to First Inference", kind: metric}  # from process start to the first prediction
+        - {name: "Scale-Out Latency", kind: metric}  # from the decision to add a replica to its first served request
+
+    - problem: Vision and Video
+      entries:
+        - {name: "Image Latency", kind: metric}  # per image, at a stated resolution
+        - {name: "Latency per Megapixel", kind: metric}  # normalizes over resolution
+        - {name: "Glass-to-Glass Latency", kind: metric}  # camera capture to the displayed, or acted-on, result
+
+    - problem: Speech
+      entries:
+        - {name: "Real-Time Factor", abbr: "RTF", kind: metric}  # processing time over audio duration; below one is real time
+        - {name: "Algorithmic Latency", kind: metric}  # built into a streaming model: chunk length plus lookahead
+        - {name: "Response Latency", kind: metric}  # speech to speech: first audio sample after the user stops
+
+    - problem: Vector Search
+      entries:
+        - {name: "Query Latency", kind: metric}  # per search, at a stated rate
+        - {name: "Index Build Time", kind: metric}
+        - {name: "Index Size", kind: metric}
+        - {name: "Bytes per Vector", kind: metric}
+        - {name: "Indexing Throughput", kind: metric}  # vectors added per second
+
+- area: Inference Throughput
+  problems:
+    - problem: Requests and Samples
+      entries:
+        - {name: "Requests per Second", abbr: "RPS", kind: metric}
+        - {name: "Inferences per Second", kind: metric}  # a batched request counts by its samples
+        - {name: "Samples per Second", abbr: "samples/s", kind: metric}
+        - {name: "Images per Second", abbr: "IPS", kind: metric}
+        - {name: "Frames per Second", abbr: "FPS", kind: metric}
+        - {name: "Megapixels per Second", abbr: "MP/s", kind: metric}
+        - {name: "Concurrent Streams per Device", kind: metric}  # video: the cameras one device keeps up with
+        - {name: "Peak Throughput", kind: metric}
+        - {name: "Sustained Throughput", kind: metric}  # steady state, after warm-up and thermal settling
+        - {name: "Average Batch Size", kind: metric}
+        - {name: "Cache Hit Rate", kind: metric}
+
+    - problem: Text Generation
+      entries:
+        - {name: "Tokens per Second", abbr: "tok/s", kind: metric}  # output tokens of the whole system, or of one device
+        - {name: "Tokens per Second per Device", kind: metric}
+        - {name: "Prefill Throughput", kind: metric}  # prompt tokens per second
+        - {name: "KV Cache Utilization", kind: metric}
+        - {name: "Prefix Cache Hit Rate", kind: metric}  # prompt tokens whose KV cache is reused
+        - {name: "Request Preemption Rate", kind: metric}  # requests evicted from the KV cache and started again
+        - {name: "Maximum Concurrent Sequences", kind: metric}  # at a stated context length and memory
+        - {name: "Speculative Decoding Acceptance Rate", kind: metric}  # draft tokens kept; it sets the speedup
+        - {name: "Tokens per Task", kind: metric}  # prompt plus output tokens one task consumes
+        - {name: "Model Calls per Task", kind: metric}  # requests one agent task issues; each pays Time to First Token
+
+    - problem: Service Objectives
+      entries:
+        - {name: "Goodput", kind: metric}  # throughput that still meets the latency target
+        - {name: "SLO Attainment Rate", kind: metric}  # requests inside the latency and availability targets
+        - {name: "Server Throughput", kind: metric}  # MLPerf: the highest rate that keeps p99 latency inside the bound
+        - {name: "Offline Throughput", kind: metric}  # MLPerf: samples per second, with no latency bound
+        - {name: "Queries per Second at Target Recall", kind: metric}  # vector search
+
+- area: Hardware Utilization
+  problems:
+    - problem: Device Utilization
+      entries:
+        - {name: "Achieved FLOPS", kind: metric}  # measured, against the peak of the device
+        - {name: "Compute Throughput", kind: metric}  # profiler: the busiest compute pipe, as a share of its peak
+        - {name: "Memory Throughput", kind: metric}  # profiler: bytes per second, as a share of the peak bandwidth
+        - {name: "Memory Bandwidth Utilization", abbr: "MBU", kind: metric}
+        - {name: "GPU Utilization", kind: metric}
+        - {name: "SM Activity", abbr: "SM Active", kind: metric}  # share of cycles with at least one warp resident on an SM
+        - {name: "Achieved Occupancy", kind: metric}  # warps resident per SM, over the hardware limit
+        - {name: "Tensor Core Utilization", kind: metric}  # DCGM: Tensor Active, the share of cycles the tensor pipes are busy
+        - {name: "Peak Memory Usage", kind: metric}  # allocated and reserved; their gap is fragmentation
+        - {name: "Memory Fragmentation", kind: metric}  # reserved over allocated
+        - {name: "Clock Cycles per Inference", kind: metric}  # the unit of cost on a microcontroller
+
+    - problem: Kernels and Memory Hierarchy
+      entries:
+        - {name: "Kernel Execution Time", kind: metric}
+        - {name: "Instructions per Cycle", abbr: "IPC", kind: metric}
+        - {name: "L2 Cache Hit Rate", kind: metric}
+        - {name: "Cache Miss Rate", kind: metric}
+        - {name: "Host-Device Transfer Overhead", kind: metric}  # time spent moving data to and from the device
+        - {name: "Ridge Point", kind: metric}  # the arithmetic intensity where the compute and memory limits of a device meet
+
+- area: Compression and Numerical Fidelity
+  problems:
+    - problem: Pruning and Quantization
+      entries:
+        - {name: "Quantization Error", kind: both}  # the quantized minus the original value; minimized in learned quantization
+        - {name: "Sparsity", kind: metric}  # share of zero weights
+        - {name: "Pruning Ratio", kind: metric}
+        - {name: "Bit-Width", kind: metric}  # bits per stored weight
+        - {name: "Effective Bits per Weight", kind: metric}  # mixed precision: the average
+        - {name: "Signal-to-Quantization-Noise Ratio", abbr: "SQNR", kind: metric}
+        - {name: "Compression Ratio", kind: metric}
+        - {name: "Quality Drop", kind: metric}  # the chosen quality metric, before and after
+
+    - problem: Rate and Distortion
+      entries:
+        - {name: "Rate-Distortion Loss", abbr: "R-D", kind: loss}  # bits plus a weight times distortion, minimized together
+        - {name: "Bits per Pixel", abbr: "BPP", kind: metric}  # the rate of a codec
+        - {name: "Bjontegaard Delta Rate", abbr: "BD-Rate", kind: metric}  # bit saving at equal distortion, against a reference codec
+        - {name: "Bjontegaard Delta PSNR", abbr: "BD-PSNR", kind: metric}
+
+    - problem: Efficiency Trade-offs
+      entries:
+        - {name: "Expected Latency Loss", kind: loss}  # neural architecture search: a hardware latency model, weighted by the architecture probabilities
+        - {name: "Speedup", kind: metric}
+        - {name: "Accuracy per FLOP", kind: metric}
+        - {name: "Hypervolume", kind: metric}  # the area a set of accuracy-cost trade-offs dominates; for multi-objective search
+
+    - problem: Numerical Fidelity
+      entries:
+        - {name: "Maximum Absolute Error", kind: metric}  # against a float64 reference
+        - {name: "Relative Error", kind: metric}
+        - {name: "Unit in the Last Place", abbr: "ULP", kind: metric}  # error counted in representable neighbors; fair across magnitudes
+        - {name: "Signal-to-Noise Ratio", abbr: "SNR", kind: metric}
+
+- area: Cost, Energy and Sustainability
+  problems:
+    - problem: Cost
+      entries:
+        - {name: "Cost per Inference", kind: metric}
+        - {name: "Cost per Million Tokens", kind: metric}
+        - {name: "Throughput per Dollar", kind: metric}
+        - {name: "GPU-Hours per Training Run", kind: metric}
+
+    - problem: Energy and Power
+      entries:
+        - {name: "Energy per Inference", kind: metric}
+        - {name: "Energy per Token", kind: metric}
+        - {name: "Energy per Training Run", kind: metric}  # kilowatt-hours
+        - {name: "Inferences per Joule", kind: metric}
+        - {name: "Tokens per Joule", kind: metric}
+        - {name: "FLOPS per Watt", abbr: "FLOPS/W", kind: metric}
+        - {name: "Average Power Draw", kind: metric}
+        - {name: "Peak Power Draw", kind: metric}
+        - {name: "Energy Delay Product", abbr: "EDP", kind: metric}  # energy times latency; one number for both
+        - {name: "Thermal Throttling Rate", kind: metric}  # share of time the clock is reduced by heat
+
+    - problem: Carbon
+      entries:
+        - {name: "Carbon per Training Run", kind: metric}  # kg CO2e: energy times the carbon intensity of the grid
+        - {name: "Grid Carbon Intensity", kind: metric}  # grams of CO2e per kWh
+        - {name: "Power Usage Effectiveness", abbr: "PUE", kind: metric}  # facility power over the power that reaches the computers
+
+- area: Reliability and Operations
+  problems:
+    - problem: Service Reliability
+      entries:
+        - {name: "Availability", kind: metric}
+        - {name: "Error Rate", kind: metric}
+        - {name: "Timeout Rate", kind: metric}
+        - {name: "Retry Rate", kind: metric}
+        - {name: "Fallback Rate", kind: metric}
+        - {name: "Mean Time Between Failures", abbr: "MTBF", kind: metric}
+        - {name: "Mean Time to Recovery", abbr: "MTTR", kind: metric}
+        - {name: "Mean Time to Detect", abbr: "MTTD", kind: metric}
+        - {name: "Error Budget Burn Rate", kind: metric}  # the pace at which the error budget is spent
+
+    - problem: Load and Scaling
+      entries:
+        - {name: "Concurrent Requests", kind: metric}  # in flight at once
+        - {name: "Maximum Concurrency", kind: metric}  # before the latency target breaks
+        - {name: "Queue Depth", kind: metric}
+        - {name: "Queue Wait Time", kind: metric}
+        - {name: "Load Shedding Rate", kind: metric}  # requests dropped to protect the service
+        - {name: "Scale-Out Latency", kind: metric}
+
+- area: Monitoring and Drift
+  problems:
+    - problem: Data Drift
+      entries:
+        - {name: "Kullback-Leibler Divergence", abbr: "KL", kind: both}
+        - {name: "Maximum Mean Discrepancy", abbr: "MMD", kind: both}
+        - {name: "Population Stability Index", abbr: "PSI", kind: metric}  # a binned shift score between the training and the live distribution
+        - {name: "Characteristic Stability Index", abbr: "CSI", kind: metric}  # PSI of one feature
+        - {name: "Kolmogorov-Smirnov Statistic", abbr: "KS", kind: metric}
+        - {name: "Jensen-Shannon Divergence", abbr: "JSD", kind: metric}
+        - {name: "Wasserstein Distance", kind: metric}  # the same quantity as Earth Mover's Distance in x00
+        - {name: "Hellinger Distance", kind: metric}
+
+    - problem: Model Health
+      entries:
+        - {name: "Prediction Drift", kind: metric}  # a shift in the distribution of outputs
+        - {name: "Concept Drift", kind: metric}  # a shift in the input-to-label relation; visible only once labels arrive
+        - {name: "Performance Decay Rate", kind: metric}  # the quality metric's decline since training
+        - {name: "Feedback Delay", kind: metric}  # the time ground truth takes to arrive; it bounds what can be monitored
+        - {name: "Missing Value Rate", kind: metric}
+        - {name: "Schema Violation Rate", kind: metric}

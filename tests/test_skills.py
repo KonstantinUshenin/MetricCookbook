@@ -1,4 +1,4 @@
-"""The four authoring skills, followed as written, on a copy of the project.
+"""The five authoring skills, followed as written, on a copy of the project.
 
 An agent executes a skill; here the test takes the templates out of each skill
 file and fills them, so that what is checked is what the skill says to write.
@@ -123,7 +123,7 @@ def _run(project: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
 
 def test_every_skill_file_states_what_an_agent_needs() -> None:
     names = sorted(path.parent.name for path in SKILLS.glob("mc-*/SKILL.md"))
-    assert names == ["mc-code", "mc-figures", "mc-math-lean", "mc-skeleton"]
+    assert names == ["mc-code", "mc-figures", "mc-full", "mc-math-lean", "mc-skeleton"]
     for name in names:
         text = _skill(name)
         assert re.search(rf'^name: "{name}"$', text, re.MULTILINE), name
@@ -131,6 +131,23 @@ def test_every_skill_file_states_what_an_agent_needs() -> None:
         assert "{part}/{section}/{term}" in text, name
         assert "docs/.ideas/" in text, name
         assert "mc:start" in text or "mc:end" in text or "markers" in text or "notation.md" in text, name
+
+
+def test_full_runs_the_four_skills_in_order_and_stops_at_a_failure() -> None:
+    text = _skill("mc-full")
+    steps = text.split("## Steps for a Long Page")[1].split("## Steps for a Short Page")[0]
+    places = [steps.index(f"`{name}`") for name in ("mc-skeleton", "mc-math-lean", "mc-code", "mc-figures")]
+    assert places == sorted(places)
+    assert "For a Short Page run `mc-skeleton` only" in text
+    assert "run no later skill" in text
+    assert "Write no file yourself" in text
+
+
+def test_math_lean_writes_a_small_definition_and_no_proof() -> None:
+    text = _skill("mc-math-lean")
+    assert "Write no theorem and no proof" in text
+    assert "not defined in Lean" in text
+    assert "proofs" not in text.split("---")[1]
 
 
 def test_skeleton_builds_and_makes_landing_pages(project: Path) -> None:
@@ -166,7 +183,7 @@ def test_writing_skills_change_only_their_own_blocks(project: Path) -> None:
         path.write_text(text, encoding="utf-8")
 
     # mc-math-lean
-    write(f"lean/{PATH}.lean", "import Mathlib.Data.Real.Basic\n\ndef meanSquaredError (p y : ℝ) : ℝ := (p - y) ^ 2\ntheorem example_statement : True := trivially\n")
+    write(f"lean/{PATH}.lean", "import Mathlib.Data.Real.Basic\n\ndef meanSquaredError (p y : ℝ) : ℝ := (p - y) ^ 2\n")
     math = "The mean squared error is the mean of the squared differences.\n\n$$\n\\operatorname{MSE}(p, y) = \\frac{1}{n} \\sum_{i=1}^{n} (p_i - y_i)^2\n$$ {#eq-mean-squared-error-definition}\n"
     # mc-code
     body = "def mean_squared_error(prediction, target):\n    \"\"\"The mean of the squared differences.\"\"\"\n    return sum((p - y) ** 2 for p, y in zip(prediction, target, strict=True)) / len(prediction)\n"

@@ -12,3 +12,5 @@ uses a symbol differently says so in its own symbol table.
 | $L$ | Mean loss over a batch | part-i/binary-classification/binary-cross-entropy |
 | $z$ | The logit, $z = \log \frac{p}{1 - p}$ | part-i/binary-classification/binary-cross-entropy |
 | $\sigma$ | The sigmoid, $\sigma(z) = 1 / (1 + e^{-z})$ | part-i/binary-classification/binary-cross-entropy |
+| $K$ | Number of classes, $K \ge 2$ | part-i/classification/cross-entropy |
+| $c$ | Index of the true class, $1 \le c \le K$; $y_c = 1$ and $y_k = 0$ for $k \ne c$ | part-i/classification/cross-entropy |

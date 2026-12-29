@@ -12,6 +12,8 @@ import sys
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
+from doit.tools import config_changed
+
 from scripts import build_tasks
 
 ROOT = Path(__file__).parent.resolve()
@@ -21,8 +23,10 @@ DOIT_CONFIG = {"default_tasks": ["site"]}
 
 
 def task_render() -> Iterator[dict]:
-    """Render the pages whose inputs changed."""
-    yield from _found(build_tasks.render_tasks)
+    """Render the pages whose inputs changed, or whose navigation did."""
+    navigation = config_changed(build_tasks.navigation_signature(ROOT))
+    for task in _found(build_tasks.render_tasks):
+        yield {**task, "uptodate": [navigation]}
 
 
 def task_figure() -> Iterator[dict]:

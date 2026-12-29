@@ -14,11 +14,13 @@ Its first section is [Binary Classification](binary-classification/index.qmd), f
 ## Sections
 
 - [Binary Classification](binary-classification/index.qmd)
+- [Classification](classification/index.qmd)
 
 ## Entries
 
 <!-- mc:start entries -->
 
 - [Binary-cross entropy (BCE)](binary-classification/binary-cross-entropy.qmd)
+- [Cross entropy (CE)](classification/cross-entropy.qmd)
 
 <!-- mc:end entries -->

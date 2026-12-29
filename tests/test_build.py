@@ -117,7 +117,27 @@ def test_only_what_changed_is_written_again(project: Path) -> None:
     _edit(project / "_quarto.yml", project)
     before = _outputs(project)
     _build(project)
-    assert _rewritten(before, _outputs(project)) == sorted([HOME, PAGE])
+    assert _rewritten(before, _outputs(project)) == _every_page(project)
+
+    # A page is added: its HTML is made, and every other page again, because the navigation lists it.
+    added = project / "pages/part-i/added.qmd"
+    added.write_text("---\ntitle: Added\n---\n\nA new page.\n", encoding="utf-8")
+    before = _outputs(project)
+    _build(project)
+    assert _rewritten(before, _outputs(project)) == _every_page(project)
+
+    # The text of the new page changed: only that page, the navigation being the same.
+    _edit(added, project)
+    before = _outputs(project)
+    _build(project)
+    assert _rewritten(before, _outputs(project)) == ["_site/pages/part-i/added.html"]
+
+    # A page is retitled: the navigation of every page changed, so every page again.
+    added.write_text("---\ntitle: Added later\n---\n\nA new page.\n", encoding="utf-8")
+    _edit(added, project)
+    before = _outputs(project)
+    _build(project)
+    assert _rewritten(before, _outputs(project)) == _every_page(project)
 
     # A figure file is gone: its script runs again and makes all its files, before the page.
     (project / BCE_CURVE).unlink()
@@ -131,6 +151,19 @@ def test_only_what_changed_is_written_again(project: Path) -> None:
     _build(project)
     assert _rewritten(before, _outputs(project)) == [PAGE]
     assert THRESHOLD_CURVE not in _rewritten(before, _outputs(project))
+
+
+def test_the_sidebar_lists_every_page_of_the_part(project: Path) -> None:
+    _build(project)
+    part_page = (project / "_site/pages/part-i/index.html").read_text(encoding="utf-8")
+    linked = {os.path.normpath(os.path.join("pages/part-i", link)) for link in _sidebar_links(part_page)}
+    pages_of_the_part = [
+        page.target.removeprefix("_site/")
+        for page in build_tasks.pages(project)
+        if page.source.startswith("pages/part-i/")
+    ]
+    assert pages_of_the_part
+    assert sorted(pages_of_the_part) == sorted(linked)
 
 
 def test_output_without_a_source_is_removed(project: Path) -> None:
@@ -149,7 +182,8 @@ def test_output_without_a_source_is_removed(project: Path) -> None:
     assert not (project / "_site/pages/short-lived.html").exists()
     assert not orphan.exists()
     assert "prune: removed _site/pages/short-lived.html" in result.stdout
-    assert _rewritten(before, _outputs(project)) == []
+    # The navigation changed with the page, so every page is written again.
+    assert _rewritten(before, _outputs(project)) == _every_page(project)
 
     # Nothing to remove: the step does not run.
     before = _outputs(project)
@@ -179,7 +213,10 @@ def test_a_broken_page_fails_the_build_and_names_the_file(project: Path) -> None
     assert result.returncode != 0
     assert "pages/broken.qmd" in result.stdout + result.stderr
     assert not (project / "_site/pages/broken.html").exists()
-    assert _rewritten(before, _outputs(project)) == []
+    # The new page changed the navigation, so the other pages are written again, and none is lost.
+    assert _rewritten(before, _outputs(project)) == [
+        target for target in _every_page(project) if target != "_site/pages/broken.html"
+    ]
 
 
 def test_code_on_a_page_is_shown_and_never_run(project: Path) -> None:
@@ -302,6 +339,18 @@ def _tail(result: subprocess.CompletedProcess[str]) -> str:
 
 def _site_and_figures() -> set[str]:
     return {"_site", "figures"}
+
+
+def _every_page(project: Path) -> list[str]:
+    """Every page of the copy, as it is named in `_site/`."""
+    return sorted(page.target for page in build_tasks.pages(project))
+
+
+def _sidebar_links(page: str) -> list[str]:
+    """The addresses the sidebar of a built page links to, as they are written."""
+    start = page.find('id="quarto-sidebar"')
+    assert start >= 0, "the page has no sidebar"
+    return re.findall(r'<a\b[^>]*href="([^"]*)"', page[start : page.find("<content", start)])
 
 
 def _outputs(project: Path) -> dict[str, int]:

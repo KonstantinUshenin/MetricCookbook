@@ -42,8 +42,7 @@ WIDGET = """<div class="mc-binary-cross-entropy-widget">
   <tr><th scope="row">log (1 - p)</th><td><output id="mc-binary-cross-entropy-log-1-p"></output></td></tr>
   <tr><th scope="row">BCE(p, y)</th><td><output id="mc-binary-cross-entropy-loss"></output></td></tr>
   <tr><th scope="row">d BCE / d p = (p - y) / (p (1 - p))</th><td><output id="mc-binary-cross-entropy-gradient-p"></output></td></tr>
-  <tr><th scope="row">d BCE / d z = p - y</th>
-      <td><output id="mc-binary-cross-entropy-gradient-z"></output></td></tr>
+  <tr><th scope="row">d BCE / d z = p - y</th><td><output id="mc-binary-cross-entropy-gradient-z"></output></td></tr>
 </table>
 <script>
 (() => {

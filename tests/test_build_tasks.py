@@ -184,6 +184,51 @@ def test_every_page_of_the_project_is_a_render_task() -> None:
     assert "index" in {task["name"] for task in tasks}
 
 
+def test_the_navigation_changes_with_the_pages_and_not_with_their_text(tmp_path: Path) -> None:
+    one = "---\ntitle: One\norder: 2\n---\n"
+    _make(
+        tmp_path,
+        **{
+            "_quarto.yml": "project: {}\n",
+            "index.qmd": "---\ntitle: Home\n---\nHome\n",
+            "pages/part-i/index.qmd": "---\ntitle: Part I\n---\nPart\n",
+            "pages/part-i/a/one.qmd": one + "Text\n",
+        },
+    )
+    before = build_tasks.navigation_signature(tmp_path)
+
+    # The text of a page: the navigation is the same.
+    _make(tmp_path, **{"pages/part-i/a/one.qmd": one + "Other text\n"})
+    assert build_tasks.navigation_signature(tmp_path) == before
+
+    # A page retitled, reordered, added, renamed and removed: each changes the navigation.
+    _make(tmp_path, **{"pages/part-i/a/one.qmd": "---\ntitle: Once\norder: 2\n---\nText\n"})
+    retitled = build_tasks.navigation_signature(tmp_path)
+    _make(tmp_path, **{"pages/part-i/a/one.qmd": "---\ntitle: One\norder: 1\n---\nText\n"})
+    reordered = build_tasks.navigation_signature(tmp_path)
+    two = tmp_path / "pages/part-i/a/two.qmd"
+    two.write_text("---\ntitle: Two\n---\nText\n", encoding="utf-8")
+    added = build_tasks.navigation_signature(tmp_path)
+    three = two.with_name("three.qmd")
+    two.rename(three)
+    renamed = build_tasks.navigation_signature(tmp_path)
+    three.unlink()
+    removed = build_tasks.navigation_signature(tmp_path)
+    assert retitled != before
+    assert reordered != retitled
+    assert added != reordered
+    assert renamed != added
+    assert removed != renamed
+    # Without the page that came and went, the folder is as after the reordering.
+    assert removed == reordered
+
+
+def test_the_navigation_of_the_project_names_every_page() -> None:
+    signature = build_tasks.navigation_signature(ROOT)
+    for page in build_tasks.pages(ROOT):
+        assert page.source in signature
+
+
 def test_pipeline_check_page_depends_on_what_it_shows() -> None:
     (page,) = [page for page in build_tasks.pages(ROOT) if page.name == "pages/pipeline-check"]
     assert sorted(page.includes) == [
@@ -199,9 +244,9 @@ def test_pipeline_check_page_depends_on_what_it_shows() -> None:
 
 
 def test_the_two_figures_share_no_input() -> None:
-    first, second = build_tasks.figure_scripts(ROOT)
-    assert first.name == "plots/pipeline-check/bce_curve"
-    assert second.name == "plots/pipeline-check/threshold_curve"
+    by_name = {item.name: item for item in build_tasks.figure_scripts(ROOT)}
+    first = by_name["plots/pipeline-check/bce_curve"]
+    second = by_name["plots/pipeline-check/threshold_curve"]
     assert not set(first.inputs) & set(second.inputs)
 
 

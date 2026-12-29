@@ -24,3 +24,12 @@
 ## Dependencies
 
 T001 first. T002 before T006 and T007. T003 before T007. T008 last.
+
+## Phase 4: Convergence
+
+- [X] T009 [US5] Create `.zcode/skills/mc-full/SKILL.md`: takes `{part}/{section}/{term}`, the topic and the page type; runs `mc-skeleton`, then `mc-math-lean`, then `mc-code`, then `mc-figures`, each once and only after the one before it has finished; writes nothing itself that the four write; on a Short Page runs `mc-skeleton` only; refuses an existing page; when one skill stops with an error or a failure, runs no later skill, keeps what was written, and names the skill that stopped and why (FR-002, FR-002a, FR-002b) (missing)
+- [X] T010 [US2] Rewrite `.zcode/skills/mc-math-lean/SKILL.md` so that the Lean file holds a small definition of the term in Lean and no proof: remove the theorems, the proofs, `sorry` and its report; a term that cannot be defined is a comment `-- not defined in Lean: <why>`; change the `description` and the "Report" part to match (FR-004, FR-015) (contradicts)
+- [X] T011 [US2] Reduce `lean/part-i/binary-classification/binary-cross-entropy.lean` to the small definitions of the term with their doc comments, with no theorem, proof or `sorry`, and check that the site still builds (FR-015) (contradicts)
+- [X] T012 [US5] [US6] `tests/test_skills.py`: `test_every_skill_file_states_what_an_agent_needs` lists the five skills, and `mc-full` passes it; change the docstring of the file from four skills to five (FR-002, FR-007) (partial)
+- [X] T013 [US5] `tests/test_skills.py`: read `.zcode/skills/mc-full/SKILL.md` and check that it names `mc-skeleton`, `mc-math-lean`, `mc-code`, `mc-figures` in that order, says that a Short Page runs `mc-skeleton` only, and says that it stops at the first skill that fails (FR-002a, SC-006) (missing)
+- [X] T014 [US2] [US5] `README.md`: the skill table has a row for `mc-full` with an example of how to ask for it, the row of `mc-math-lean` no longer says "proofs", and the first paragraph no longer says "formal proofs in Lean" (T008, FR-002, FR-015) (partial)

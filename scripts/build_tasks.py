@@ -143,8 +143,28 @@ def render_tasks(root: Path) -> list[dict]:
             "targets": [page.target],
             "clean": True,
         }
-        for page in pages(root)
+            for page in pages(root)
     ]
+
+
+def navigation_signature(root: Path) -> str:
+    """What the navigation of every page shows of the pages: the path, the title and the `order` of each.
+
+    The sidebar is made from the folder `pages/`, so a page added, removed, renamed
+    or retitled changes the navigation of every page. The build keeps this value
+    for every page task and compares it at each start.
+    """
+    return "\n".join(
+        f"{page.source}\t{_navigation_fields(root / page.source)}" for page in pages(root)
+    )
+
+
+def _navigation_fields(path: Path) -> str:
+    """The `title` and the `order` of a page as its front matter gives them; empty when it has none."""
+    text = path.read_text(encoding="utf-8")
+    front = text.split("\n---\n", 1)[0] if text.startswith("---\n") else ""
+    fields = dict(re.findall(r"^(title|order):[ \t]*(.*)$", front, flags=re.MULTILINE))
+    return f"{fields.get('title', '')}\t{fields.get('order', '')}"
 
 
 def run_script(script: str, outputs: tuple[str, ...]) -> bool:

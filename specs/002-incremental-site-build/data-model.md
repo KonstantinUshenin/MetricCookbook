@@ -18,9 +18,10 @@ A Quarto source file that becomes one HTML page.
 | `includes` | files the page prints with `{{< include >}}`, also inside a code block | repository or generated |
 | `images` | files the page shows with `![](...)` outside a code block | repository or generated |
 | `shared` | `_quarto.yml`, `_variables.yml`, `theme.scss`, `literature/references.bib`, `_metadata.yml` on the way down | repository |
+| `navigation` | the path, the `title` and the `order` of every page, which the sidebar of every page shows | computed |
 | `task` | `render:` + the source path without `.qmd` | computed |
 
-Rules: `includes`, `images` and `shared` together are the task's `file_dep`; `target` is its only target. Every input must exist when the build starts, or be the target of a figure task. A path that starts with `/` is relative to the project root, any other path is relative to the page.
+Rules: `includes`, `images` and `shared` together are the task's `file_dep`; `target` is its only target. Every input must exist when the build starts, or be the target of a figure task. A path that starts with `/` is relative to the project root, any other path is relative to the page. `navigation` is not a file: `doit` keeps its value for the task and compares it at each start, so a page added, removed, renamed or retitled makes every page task out of date.
 
 ### FigureScript
 
@@ -50,7 +51,7 @@ The column "Runs when" is about a run after the task has run once.
 | Name | Inputs | Outputs | Runs when |
 |---|---|---|---|
 | `figure:<script>` | script + `INPUTS` | `OUTPUTS` | the content of an input changed, the list of inputs changed, or an output is missing |
-| `render:<page>` | page + `includes` + `images` + `shared` | `_site/<page>.html` | the same, or a figure it shows was made again |
+| `render:<page>` | page + `includes` + `images` + `shared` + `navigation` | `_site/<page>.html` | the same, or a figure it shows was made again, or the navigation changed |
 | `prune` | none | none | a stale output exists |
 | `figures` | group of every `figure:*` | | |
 | `pages` | group of every `render:*`, then `prune` | | |
@@ -73,6 +74,7 @@ The column "Runs when" is about a run after the task has run once.
 8. **Interrupted build.** A target that was not written is missing, so its task runs again (FR edge case "interrupted").
 9. **`doit clean`.** Every figure file and the folders left empty are removed, then `_site/` and `.quarto/` (FR-010).
 10. **`.doit.db` gone.** Every task runs once more, because `doit` no longer knows what its inputs looked like.
+11. **Page added, removed, renamed or retitled.** The navigation of every page changed, so every page task is out of date and runs. A page whose source is gone has no task; `prune` removes its HTML. The text of a page does not count: it is state 3.
 
 ## Validation rules
 
